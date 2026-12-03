@@ -557,51 +557,52 @@
       </div>
 
       <!-- Navegación Pestañas Admin -->
-      <div class="flex overflow-x-auto gap-2 pb-2 no-scrollbar">
-        <button onclick="setAdminTab('receipts')" id="atab-btn-receipts" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-amber-500 text-slate-950 transition">
-          <i class="fa-solid fa-file-circle-check mr-1.5"></i> Comprobantes Recibidos
-        </button>
-        <button onclick="setAdminTab('users')" id="atab-btn-users" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap glass-card text-slate-300 hover:text-white transition">
-          <i class="fa-solid fa-folder-open mr-1.5"></i> Expedientes Clientes
-        </button>
-        <button onclick="setAdminTab('sanes')" id="atab-btn-sanes" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap glass-card text-slate-300 hover:text-white transition">
-          <i class="fa-solid fa-layer-group mr-1.5"></i> Gestión de Sanes
-        </button>
-        <button onclick="setAdminTab('company')" id="atab-btn-company" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap glass-card text-slate-300 hover:text-white transition">
-          <i class="fa-solid fa-sliders mr-1.5"></i> Empresa y Notificaciones
-        </button>
-        <button onclick="setAdminTab('design')" id="atab-btn-design" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap glass-card text-slate-300 hover:text-white transition">
-          <i class="fa-solid fa-palette mr-1.5"></i> Fondo y Tipografías
-        </button>
-        <button onclick="setAdminTab('apis')" id="atab-btn-apis" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap glass-card text-slate-300 hover:text-white transition">
-          <i class="fa-solid fa-plug-circle-bolt mr-1.5"></i> Conexiones (APIs / GitHub)
-        </button>
-      </div>
-
-      <!-- ADMIN TAB 1: Comprobantes Recibidos -->
+     <!-- ADMIN TAB 1: Comprobantes Recibidos -->
       <div id="admin-tab-receipts" class="glass-card rounded-3xl p-6 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 class="text-lg font-bold text-white">Comprobantes de Pago Recibidos</h3>
             <p class="text-xs text-slate-400">Al aprobar un comprobante se dispara automáticamente el correo de Factura Aprobada vía EmailJS.</p>
           </div>
-          <span id="admin-pending-count" class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold w-fit">0 Pendientes</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="admin-pending-count" class="px-3 py-1.5 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold w-fit">0 Pendientes</span>
+            <button type="button" onclick="openAddReceiptModal()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition flex items-center gap-1.5">
+              <i class="fa-solid fa-plus"></i>
+              <span>Agregar Comprobante</span>
+            </button>
+            <button type="button" onclick="clearAllReceipts()" class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 font-bold text-xs transition flex items-center gap-1.5">
+              <i class="fa-solid fa-trash-can"></i>
+              <span>Vaciar Lista</span>
+            </button>
+          </div>
         </div>
 
         <div id="admin-receipts-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Renderizado dinámico -->
+          <!-- Renderizado dinámico (incluye botón Eliminar en cada tarjeta) -->
         </div>
       </div>
 
       <!-- ADMIN TAB 2: Expedientes de Usuarios Registrados -->
       <div id="admin-tab-users" class="hidden glass-card rounded-3xl p-6 space-y-4">
-        <div>
-          <h3 class="text-lg font-bold text-white">Expedientes de Clientes Registrados</h3>
-          <p class="text-xs text-slate-400">Revisa cédulas escaneadas, direcciones exactas, datos de pago para recibir y aprueba verificaciones KYC.</p>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-bold text-white">Expedientes de Clientes Registrados</h3>
+            <p class="text-xs text-slate-400">Revisa cédulas escaneadas, direcciones exactas, datos de pago para recibir y aprueba verificaciones KYC.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openAddUserExpedienteModal()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition flex items-center gap-1.5">
+              <i class="fa-solid fa-user-plus"></i>
+              <span>Agregar Expediente</span>
+            </button>
+            <button type="button" onclick="clearAllUserExpedientes()" class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 font-bold text-xs transition flex items-center gap-1.5">
+              <i class="fa-solid fa-trash-can"></i>
+              <span>Vaciar Expedientes</span>
+            </button>
+          </div>
         </div>
 
         <div id="admin-users-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Renderizado dinámico -->
+          <!-- Renderizado dinámico (incluye botón Eliminar en cada expediente) -->
         </div>
       </div>
 
@@ -993,12 +994,7 @@
     </div>
   </div>
 
-  <!-- ==================== JAVASCRIPT LÓGICA COMPLETA ==================== -->
-  <script>
-    // =========================================================================
-    // 1. ESTADO INICIAL Y DATOS DE DEMOSTRACIÓN PRECARGADOS
-    // =========================================================================
-    const STORAGE_KEY = 'tuturnoahorra_state_v1';
+ <script>
 
     const DEFAULT_STATE = {
       bcvRate: 54.85,
