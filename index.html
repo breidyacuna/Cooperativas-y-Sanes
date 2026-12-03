@@ -921,6 +921,16 @@
           <label class="block text-xs font-semibold text-slate-300 mb-1">Correo Electrónico</label>
           <input type="email" id="reg-email" required placeholder="tucorreo@gmail.com" class="w-full px-3 py-2 rounded-xl glass-input text-sm" />
         </div>
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-700/80 flex items-start gap-2.5 text-xs text-slate-300">
+          <input type="checkbox" id="reg-accept-terms" required class="mt-0.5 w-4 h-4 accent-emerald-500 rounded cursor-pointer" />
+          <label for="reg-accept-terms" class="leading-snug">
+            He leído y acepto los
+            <button type="button" onclick="openTermsSection()" class="text-emerald-400 underline hover:text-emerald-300 font-bold">
+              Términos y Condiciones
+            </button>
+            (cortes 15 y 30, 3 días de gracia y entrega al día siguiente).
+          </label>
+        </div>
         <button type="submit" id="btn-send-otp" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition flex items-center justify-center gap-2">
           <i class="fa-solid fa-envelope-open-text"></i>
           <span>Enviar Código de Verificación</span>
