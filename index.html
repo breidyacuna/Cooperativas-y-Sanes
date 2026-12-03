@@ -17,7 +17,7 @@
   <!-- EmailJS SDK -->
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
-  <!-- Firebase Compat SDKs (Para conexión dinámica mediante credenciales del Admin) -->
+  <!-- Firebase Compat SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
@@ -51,7 +51,6 @@
       color: #f8fafc;
     }
 
-    /* Fondo animado GIF / Canvas y Glassmorphism */
     #bg-media-layer {
       position: fixed;
       inset: 0;
@@ -99,7 +98,6 @@
       box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
     }
 
-    /* Animación pulso WhatsApp */
     @keyframes pulse-ring {
       0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); }
       70% { transform: scale(1); box-shadow: 0 0 0 14px rgba(37, 211, 102, 0); }
@@ -109,7 +107,6 @@
       animation: pulse-ring 2.2s infinite;
     }
 
-    /* Custom scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #0f172a; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
@@ -118,19 +115,15 @@
 </head>
 <body class="min-h-screen flex flex-col selection:bg-emerald-500 selection:text-white">
 
-  <!-- Capas de Fondo Dinámico -->
   <div id="bg-media-layer"></div>
   <canvas id="bg-canvas-layer"></canvas>
   <div class="bg-overlay"></div>
 
-  <!-- Contenedor de Notificaciones Toast (Reemplaza alert()) -->
   <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-  <!-- ==================== HEADER / NAVEGACIÓN ==================== -->
+  <!-- ==================== HEADER ==================== -->
   <header class="sticky top-0 z-40 glass-card border-b border-white/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
-      
-      <!-- Logo (Triple clic abre acceso secreto de Administrador) -->
       <div id="secret-logo-trigger" class="flex items-center gap-3 cursor-pointer select-none group" title="TuTurnoAhorra">
         <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/25 group-hover:scale-105 transition-transform">
           <i class="fa-solid fa-rotate text-white text-lg sm:text-xl"></i>
@@ -146,10 +139,7 @@
         </div>
       </div>
 
-      <!-- Botones de Acción / Navegación -->
-      <div class="flex items-center gap-2 sm:gap-3" id="nav-actions">
-        <!-- Se renderiza dinámicamente según sesión (Público / Cliente / Admin) -->
-      </div>
+      <div class="flex items-center gap-2 sm:gap-3" id="nav-actions"></div>
     </div>
   </header>
 
@@ -158,11 +148,7 @@
 
     <!-- ==================== VISTA 1: INICIO PÚBLICO ==================== -->
     <section id="view-public" class="space-y-12">
-      
-      <!-- Hero + Calculadora BCV en Tiempo Real -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        
-        <!-- Columna Izquierda: Hero -->
         <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
           <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs sm:text-sm font-medium">
             <i class="fa-solid fa-shield-halved"></i>
@@ -188,7 +174,6 @@
             </button>
           </div>
 
-          <!-- Indicadores rápidos -->
           <div class="grid grid-cols-3 gap-3 pt-4 max-w-lg mx-auto lg:mx-0">
             <div class="glass-card rounded-2xl p-3 text-center">
               <p class="text-xl sm:text-2xl font-extrabold text-emerald-400">100%</p>
@@ -205,7 +190,7 @@
           </div>
         </div>
 
-        <!-- Columna Derecha: Calculadora BCV Interactiva -->
+        <!-- Calculadora BCV -->
         <div class="lg:col-span-5">
           <div class="glass-card rounded-3xl p-6 sm:p-8 border border-emerald-500/25 relative overflow-hidden">
             <div class="absolute -top-16 -right-16 w-40 h-40 bg-emerald-500/15 rounded-full blur-2xl"></div>
@@ -224,7 +209,6 @@
             </div>
 
             <div class="space-y-4">
-              <!-- Input Dólares -->
               <div>
                 <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Monto en Dólares ($ USD)</label>
                 <div class="relative">
@@ -234,14 +218,12 @@
                 </div>
               </div>
 
-              <!-- Botón Invertir / Sincronizar -->
               <div class="flex justify-center">
-                <button type="button" onclick="swapCalculator()" class="w-10 h-10 rounded-full bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 text-emerald-400 border border-white/10 flex items-center justify-center transition-all shadow-md" title="Intercambiar conversión">
+                <button type="button" onclick="swapCalculator()" class="w-10 h-10 rounded-full bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 text-emerald-400 border border-white/10 flex items-center justify-center transition-all shadow-md" title="Duplicar monto de prueba">
                   <i class="fa-solid fa-arrows-up-down"></i>
                 </button>
               </div>
 
-              <!-- Input Bolívares -->
               <div>
                 <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Monto en Bolívares (Bs. BCV)</label>
                 <div class="relative">
@@ -251,7 +233,6 @@
                 </div>
               </div>
 
-              <!-- Montos Rápidos -->
               <div class="pt-2">
                 <p class="text-[11px] text-slate-400 mb-2">Cuotas frecuentes:</p>
                 <div class="grid grid-cols-4 gap-2">
@@ -278,12 +259,10 @@
           </p>
         </div>
 
-        <div id="public-sanes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <!-- Renderizado dinámico por JS -->
-        </div>
+        <div id="public-sanes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
       </div>
 
-      <!-- Sección Informativa: ¿Cómo funciona? -->
+      <!-- ¿Cómo funciona? -->
       <div class="glass-card rounded-3xl p-6 sm:p-10 border border-white/10">
         <h3 class="text-xl sm:text-2xl font-bold text-center text-white mb-8">¿Cómo funciona <span class="text-emerald-400">TuTurnoAhorra</span>?</h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -313,8 +292,6 @@
 
     <!-- ==================== VISTA 2: PANEL PRIVADO DEL CLIENTE ==================== -->
     <section id="view-client" class="hidden space-y-6">
-      
-      <!-- Cabecera de Bienvenida del Cliente -->
       <div class="glass-card rounded-3xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 border border-emerald-500/20">
         <div class="flex items-center gap-4">
           <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white text-2xl font-bold shadow-lg">
@@ -341,8 +318,7 @@
         </div>
       </div>
 
-      <!-- Pestañas del Panel del Cliente -->
-      <div class="flex overflow-x-auto gap-2 pb-2 no-scrollbar">
+      <div class="flex overflow-x-auto gap-2 pb-2">
         <button onclick="setClientTab('sanes')" id="ctab-btn-sanes" class="client-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-emerald-500 text-slate-950 transition">
           <i class="fa-solid fa-layer-group mr-1.5"></i> Mis Sanes y Turnos
         </button>
@@ -357,47 +333,33 @@
         </button>
       </div>
 
-      <!-- TAB CLIENTE 1: Mis Sanes y Historial de Comprobantes -->
       <div id="client-tab-sanes" class="space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- Sanes Inscritos -->
           <div class="glass-card rounded-3xl p-6 space-y-4">
             <div class="flex items-center justify-between">
               <h3 class="text-lg font-bold text-white"><i class="fa-solid fa-rotate text-emerald-400 mr-2"></i>Mis Sanes Activos</h3>
               <button onclick="switchView('public'); setTimeout(()=>scrollToSection('section-sanes'),100)" class="text-xs text-emerald-400 hover:underline font-semibold">+ Unirme a otro San</button>
             </div>
-            <div id="client-enrolled-sanes" class="space-y-3">
-              <!-- Dinámico -->
-            </div>
+            <div id="client-enrolled-sanes" class="space-y-3"></div>
           </div>
 
-          <!-- Historial de Comprobantes Enviados -->
           <div class="glass-card rounded-3xl p-6 space-y-4">
             <h3 class="text-lg font-bold text-white"><i class="fa-solid fa-receipt text-amber-400 mr-2"></i>Mis Comprobantes y Facturas</h3>
-            <div id="client-receipts-list" class="space-y-3 max-h-[420px] overflow-y-auto pr-1">
-              <!-- Dinámico -->
-            </div>
+            <div id="client-receipts-list" class="space-y-3 max-h-[420px] overflow-y-auto pr-1"></div>
           </div>
         </div>
       </div>
 
-      <!-- TAB CLIENTE 2: Datos Bancarios Empresa + Subir Comprobante -->
       <div id="client-tab-pay" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
-        <!-- Cuentas de la Empresa (Configuradas por Admin) -->
         <div class="lg:col-span-5 glass-card rounded-3xl p-6 space-y-4 border border-emerald-500/20 h-fit">
           <div class="flex items-center gap-2 text-emerald-400">
             <i class="fa-solid fa-building-columns text-xl"></i>
             <h3 class="text-lg font-bold text-white">Cuentas Oficiales TuTurnoAhorra</h3>
           </div>
           <p class="text-xs text-slate-400">Realiza tu transferencia o Pago Móvil a cualquiera de estas cuentas oficiales y luego adjunta el comprobante.</p>
-          
-          <div id="client-company-accounts" class="space-y-3">
-            <!-- Renderizado dinámico con botones de copiar -->
-          </div>
+          <div id="client-company-accounts" class="space-y-3"></div>
         </div>
 
-        <!-- Formulario Subir Comprobante -->
         <div class="lg:col-span-7 glass-card rounded-3xl p-6 space-y-4">
           <h3 class="text-lg font-bold text-white"><i class="fa-solid fa-cloud-arrow-up text-emerald-400 mr-2"></i>Reportar Pago / Subir Comprobante</h3>
           
@@ -405,9 +367,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-xs font-semibold text-slate-300 mb-1">Selecciona el San</label>
-                <select id="receipt-san-select" required class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm">
-                  <!-- Opciones dinámicas -->
-                </select>
+                <select id="receipt-san-select" required class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm"></select>
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-300 mb-1">Moneda de Pago</label>
@@ -448,12 +408,11 @@
         </div>
       </div>
 
-      <!-- TAB CLIENTE 3: Mis Datos de Pago (Para Recibir el San) -->
       <div id="client-tab-receive" class="hidden max-w-2xl mx-auto">
         <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-5">
           <div>
             <h3 class="text-xl font-bold text-white"><i class="fa-solid fa-hand-holding-dollar text-emerald-400 mr-2"></i>Mis Datos de Recepción de Fondos</h3>
-            <p class="text-xs text-slate-400 mt-1">Aquí te depositaremos cuando llegue tu turno de cobrar el San. Asegúrate de que los datos estén a tu nombre.</p>
+            <p class="text-xs text-slate-400 mt-1">Aquí te depositaremos cuando llegue tu turno de cobrar el San.</p>
           </div>
 
           <form onsubmit="handleSaveClientPaymentDetails(event)" class="space-y-4">
@@ -474,13 +433,13 @@
                 <input type="text" id="pay-cedula" placeholder="Ej: V-12345678" class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm" required />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1">Número de Cuenta (20 dígitos - Opcional)</label>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Número de Cuenta (Opcional)</label>
                 <input type="text" id="pay-account" placeholder="0134..." class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm" />
               </div>
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Zelle / Binance Pay (Opcional para pagos en $)</label>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Zelle / Binance Pay (Opcional)</label>
               <input type="text" id="pay-digital" placeholder="Correo Zelle o ID Binance" class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm" />
             </div>
 
@@ -491,13 +450,12 @@
         </div>
       </div>
 
-      <!-- TAB CLIENTE 4: Verificación KYC (Cédula + Dirección) -->
       <div id="client-tab-kyc" class="hidden max-w-2xl mx-auto">
         <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-5">
           <div class="flex items-center justify-between">
             <div>
               <h3 class="text-xl font-bold text-white"><i class="fa-solid fa-user-shield text-emerald-400 mr-2"></i>Verificación de Identidad (KYC)</h3>
-              <p class="text-xs text-slate-400 mt-1">Requisito obligatorio para garantizar la seguridad de todos los participantes del San.</p>
+              <p class="text-xs text-slate-400 mt-1">Requisito obligatorio para garantizar la seguridad de todos los participantes.</p>
             </div>
             <span id="kyc-form-status-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300">Pendiente</span>
           </div>
@@ -505,7 +463,7 @@
           <form onsubmit="handleSaveClientKYC(event)" class="space-y-4">
             <div>
               <label class="block text-xs font-semibold text-slate-300 mb-1">Dirección Exacta de Habitación</label>
-              <textarea id="kyc-address" rows="3" required placeholder="Estado, Municipio, Parroquia, Urbanización/Sector, Calle, Número de Casa o Apartamento, Punto de referencia..." class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm"></textarea>
+              <textarea id="kyc-address" rows="3" required placeholder="Estado, Municipio, Parroquia, Sector, Calle, Casa/Apto, Punto de referencia..." class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm"></textarea>
             </div>
 
             <div>
@@ -524,13 +482,10 @@
           </form>
         </div>
       </div>
-
     </section>
 
     <!-- ==================== VISTA 3: PANEL PRIVADO DE ADMINISTRACIÓN ==================== -->
     <section id="view-admin" class="hidden space-y-6">
-      
-      <!-- Header Admin + Actualización Rápida Tasa BCV -->
       <div class="glass-card rounded-3xl p-6 border border-amber-500/30 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <div class="flex items-center gap-2">
@@ -540,7 +495,6 @@
           <h2 class="text-2xl font-extrabold text-white mt-1">Centro de Control TuTurnoAhorra</h2>
         </div>
 
-        <!-- Widget Actualización Tasa BCV -->
         <div class="flex flex-wrap items-center gap-2 bg-slate-900/90 p-3 rounded-2xl border border-white/10">
           <div class="text-xs">
             <span class="text-slate-400 block">Tasa Dólar BCV:</span>
@@ -556,8 +510,29 @@
         </div>
       </div>
 
-      <!-- Navegación Pestañas Admin -->
-     <!-- ADMIN TAB 1: Comprobantes Recibidos -->
+      <!-- Pestañas restauradas del Panel Admin -->
+      <div class="flex overflow-x-auto gap-2 pb-2">
+        <button onclick="setAdminTab('receipts')" id="atab-btn-receipts" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-amber-500 text-slate-950 transition">
+          <i class="fa-solid fa-file-circle-check mr-1.5"></i> Comprobantes Recibidos
+        </button>
+        <button onclick="setAdminTab('users')" id="atab-btn-users" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap glass-card text-slate-300 hover:text-white transition">
+          <i class="fa-solid fa-folder-open mr-1.5"></i> Expedientes Clientes
+        </button>
+        <button onclick="setAdminTab('sanes')" id="atab-btn-sanes" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap glass-card text-slate-300 hover:text-white transition">
+          <i class="fa-solid fa-layer-group mr-1.5"></i> Gestión de Sanes
+        </button>
+        <button onclick="setAdminTab('company')" id="atab-btn-company" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap glass-card text-slate-300 hover:text-white transition">
+          <i class="fa-solid fa-sliders mr-1.5"></i> Empresa y Términos
+        </button>
+        <button onclick="setAdminTab('design')" id="atab-btn-design" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap glass-card text-slate-300 hover:text-white transition">
+          <i class="fa-solid fa-palette mr-1.5"></i> Fondo y Tipografías
+        </button>
+        <button onclick="setAdminTab('apis')" id="atab-btn-apis" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap glass-card text-slate-300 hover:text-white transition">
+          <i class="fa-solid fa-plug-circle-bolt mr-1.5"></i> Conexiones (APIs / GitHub)
+        </button>
+      </div>
+
+      <!-- ADMIN TAB 1: Comprobantes -->
       <div id="admin-tab-receipts" class="glass-card rounded-3xl p-6 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -577,12 +552,10 @@
           </div>
         </div>
 
-        <div id="admin-receipts-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Renderizado dinámico (incluye botón Eliminar en cada tarjeta) -->
-        </div>
+        <div id="admin-receipts-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
 
-      <!-- ADMIN TAB 2: Expedientes de Usuarios Registrados -->
+      <!-- ADMIN TAB 2: Expedientes -->
       <div id="admin-tab-users" class="hidden glass-card rounded-3xl p-6 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -601,14 +574,11 @@
           </div>
         </div>
 
-        <div id="admin-users-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Renderizado dinámico (incluye botón Eliminar en cada expediente) -->
-        </div>
+        <div id="admin-users-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
 
-      <!-- ADMIN TAB 3: Gestión de Sanes (Agregar / Quitar) -->
+      <!-- ADMIN TAB 3: Gestión de Sanes -->
       <div id="admin-tab-sanes" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Crear Nuevo San -->
         <div class="lg:col-span-5 glass-card rounded-3xl p-6 space-y-4 h-fit">
           <h3 class="text-lg font-bold text-white"><i class="fa-solid fa-plus-circle text-emerald-400 mr-2"></i>Lanzar Nuevo San</h3>
           <form onsubmit="handleCreateSan(event)" class="space-y-3">
@@ -642,7 +612,7 @@
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-300 mb-1">Descripción / Reglas</label>
-              <input type="text" id="new-san-desc" placeholder="Entrega puntual todos los viernes..." class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm" />
+              <input type="text" id="new-san-desc" placeholder="Entrega puntual al día siguiente de los días de gracia..." class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm" />
             </div>
             <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
               Publicar San en la Plataforma
@@ -650,66 +620,63 @@
           </form>
         </div>
 
-        <!-- Lista de Sanes Existentes -->
         <div class="lg:col-span-7 glass-card rounded-3xl p-6 space-y-4">
           <h3 class="text-lg font-bold text-white">Sanes Publicados (Agregar / Quitar)</h3>
-          <div id="admin-sanes-list" class="space-y-3">
-            <!-- Dinámico -->
-          </div>
+          <div id="admin-sanes-list" class="space-y-3"></div>
         </div>
       </div>
 
-      <!-- ADMIN TAB 4: Configuración Empresa, Cuentas Bancarias, WhatsApp y Correo Notificaciones -->
-      <div id="admin-tab-company" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
-        
-        <!-- Datos Generales y Notificaciones -->
-        <div class="glass-card rounded-3xl p-6 space-y-4">
-          <h3 class="text-lg font-bold text-white"><i class="fa-solid fa-bell text-amber-400 mr-2"></i>Contacto y Notificaciones Admin</h3>
-          <form onsubmit="handleSaveGeneralConfig(event)" class="space-y-4">
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">WhatsApp de Administración (Con código país sin +)</label>
-              <input type="text" id="cfg-whatsapp" placeholder="584121234567" class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm" required />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Correo Admin (Recibe alertas de nuevos registros)</label>
-              <input type="email" id="cfg-admin-email" placeholder="admin@tuturnoahorra.com" class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm" required />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Clave Secreta de Acceso Admin</label>
-              <input type="text" id="cfg-admin-pass" placeholder="admin123" class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm" required />
-            </div>
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
-              Guardar Configuración General
-            </button>
-          </form>
+      <!-- ADMIN TAB 4: Empresa, Cuentas, Notificaciones y Términos -->
+      <div id="admin-tab-company" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="glass-card rounded-3xl p-6 space-y-4">
+            <h3 class="text-lg font-bold text-white"><i class="fa-solid fa-bell text-amber-400 mr-2"></i>Contacto y Notificaciones Admin</h3>
+            <form onsubmit="handleSaveGeneralConfig(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">WhatsApp de Administración (Con código país sin +)</label>
+                <input type="text" id="cfg-whatsapp" placeholder="584121234567" class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm" required />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Correo Admin (Recibe alertas de nuevos registros)</label>
+                <input type="email" id="cfg-admin-email" placeholder="admin@tuturnoahorra.com" class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm" required />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Clave Secreta de Acceso Admin</label>
+                <input type="text" id="cfg-admin-pass" placeholder="admin123" class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm" required />
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
+                Guardar Configuración General
+              </button>
+            </form>
+          </div>
+
+          <div class="glass-card rounded-3xl p-6 space-y-4">
+            <h3 class="text-lg font-bold text-white"><i class="fa-solid fa-building-columns text-emerald-400 mr-2"></i>Cuentas de Cobro de la Empresa</h3>
+            <form onsubmit="handleAddCompanyAccount(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-900/70 p-3.5 rounded-2xl border border-white/10">
+              <input type="text" id="acc-title" placeholder="Método (Ej: Pago Móvil Banesco)" required class="px-3 py-2 rounded-xl glass-input text-xs" />
+              <input type="text" id="acc-holder" placeholder="Titular / RIF" required class="px-3 py-2 rounded-xl glass-input text-xs" />
+              <input type="text" id="acc-details" placeholder="Datos (0414-0000000 / V-12345678 / 0134)" required class="sm:col-span-2 px-3 py-2 rounded-xl glass-input text-xs" />
+              <button type="submit" class="sm:col-span-2 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 font-bold text-xs transition">
+                + Agregar Cuenta Bancaria
+              </button>
+            </form>
+            <div id="admin-company-accounts-list" class="space-y-2.5 max-h-64 overflow-y-auto"></div>
+          </div>
         </div>
 
-        <!-- Cuentas Bancarias de la Empresa (Donde pagan los clientes) -->
-        <div class="glass-card rounded-3xl p-6 space-y-4">
-          <h3 class="text-lg font-bold text-white"><i class="fa-solid fa-building-columns text-emerald-400 mr-2"></i>Cuentas de Cobro de la Empresa</h3>
-          
-          <form onsubmit="handleAddCompanyAccount(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-900/70 p-3.5 rounded-2xl border border-white/10">
-            <input type="text" id="acc-title" placeholder="Método (Ej: Pago Móvil Banesco)" required class="px-3 py-2 rounded-xl glass-input text-xs" />
-            <input type="text" id="acc-holder" placeholder="Titular / RIF" required class="px-3 py-2 rounded-xl glass-input text-xs" />
-            <input type="text" id="acc-details" placeholder="Datos (0414-0000000 / V-12345678 / 0134)" required class="sm:col-span-2 px-3 py-2 rounded-xl glass-input text-xs" />
-            <button type="submit" class="sm:col-span-2 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 font-bold text-xs transition">
-              + Agregar Cuenta Bancaria
-            </button>
-          </form>
-
-          <div id="admin-company-accounts-list" class="space-y-2.5 max-h-64 overflow-y-auto">
-            <!-- Dinámico -->
-          </div>
+        <div class="glass-card rounded-3xl p-6 space-y-3">
+          <h3 class="text-lg font-bold text-white"><i class="fa-solid fa-file-contract text-emerald-400 mr-2"></i>Editar Términos y Condiciones</h3>
+          <textarea id="cfg-terms-editor" rows="6" class="w-full px-3.5 py-2.5 rounded-xl glass-input text-xs sm:text-sm"></textarea>
+          <button type="button" onclick="saveTermsFromAdmin()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition">
+            Guardar Términos y Condiciones
+          </button>
         </div>
       </div>
 
-      <!-- ADMIN TAB 5: Personalización de Fondo GIF y Tipografías -->
+      <!-- ADMIN TAB 5: Fondo GIF y Tipografías -->
       <div id="admin-tab-design" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
-        
-        <!-- Fondo Animado / GIF -->
         <div class="glass-card rounded-3xl p-6 space-y-4">
           <h3 class="text-lg font-bold text-white"><i class="fa-solid fa-wand-magic-sparkles text-purple-400 mr-2"></i>Fondo en Movimiento (GIF / Partículas)</h3>
-          
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1.5">Modo de Fondo</label>
             <select id="design-bg-mode" onchange="applyThemeFromAdmin()" class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm">
@@ -717,42 +684,21 @@
               <option value="gif-url">URL Personalizada de GIF / Imagen Animada</option>
             </select>
           </div>
-
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1.5">URL de GIF Animado (Opcional)</label>
             <input type="url" id="design-gif-url" placeholder="https://media.giphy.com/media/.../giphy.gif" class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm" />
           </div>
-
-          <div>
-            <p class="text-xs text-slate-400 mb-2">Presets rápidos de fondos animados:</p>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" onclick="setPresetBg('canvas-waves', '')" class="p-2.5 rounded-xl bg-white/5 hover:bg-emerald-500/20 border border-white/10 text-xs text-left">
-                <strong class="block text-emerald-400">Partículas Esmeralda</strong>
-                <span class="text-[11px] text-slate-400">Animación vectorial 60fps</span>
-              </button>
-              <button type="button" onclick="setPresetBg('gif-url', 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbW54Z3p6Z3p6Z3p6Z3p6Z3p6Z3p6Z3p6Z3p6Z3p6Z3p6/3o7TKSjRrfIPjeiVyM/giphy.gif')" class="p-2.5 rounded-xl bg-white/5 hover:bg-emerald-500/20 border border-white/10 text-xs text-left">
-                <strong class="block text-sky-400">Red Digital GIF</strong>
-                <span class="text-[11px] text-slate-400">Conexiones en movimiento</span>
-              </button>
-            </div>
-          </div>
-
           <button onclick="applyThemeFromAdmin(true)" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
             Guardar Apariencia de Fondo
           </button>
         </div>
 
-        <!-- Tipografías Google Fonts (Seleccionar y Agregar Nuevas) -->
         <div class="glass-card rounded-3xl p-6 space-y-4">
           <h3 class="text-lg font-bold text-white"><i class="fa-solid fa-font text-emerald-400 mr-2"></i>Tipografías del Sistema</h3>
-          
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1.5">Tipo de Letra Activo</label>
-            <select id="design-font-select" onchange="changeActiveFont(this.value)" class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm">
-              <!-- Opciones dinámicas -->
-            </select>
+            <select id="design-font-select" onchange="changeActiveFont(this.value)" class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm"></select>
           </div>
-
           <div class="pt-2 border-t border-white/10">
             <label class="block text-xs font-semibold text-slate-300 mb-1.5">Agregar Nueva Fuente de Google Fonts</label>
             <div class="flex gap-2">
@@ -761,18 +707,17 @@
                 + Agregar
               </button>
             </div>
-            <p class="text-[11px] text-slate-400 mt-1.5">Escribe el nombre exacto de cualquier fuente disponible en Google Fonts y se cargará en vivo.</p>
           </div>
         </div>
       </div>
 
-      <!-- ADMIN TAB 6: Gestor de Conexiones e Integraciones (Firebase, Cloudinary, EmailJS, GitHub) -->
+      <!-- ADMIN TAB 6: Conexiones APIs -->
       <div id="admin-tab-apis" class="hidden space-y-6">
         <div class="glass-card rounded-3xl p-6 border border-sky-500/25">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
             <div>
               <h3 class="text-xl font-bold text-white"><i class="fa-solid fa-code-branch text-sky-400 mr-2"></i>Conexiones e Integraciones de Producción</h3>
-              <p class="text-xs text-slate-400">Edita tus claves reales para conectar almacenamiento en la nube, correos automáticos y repositorio GitHub.</p>
+              <p class="text-xs text-slate-400">Edita tus claves reales para conectar Firebase, Cloudinary, EmailJS y GitHub.</p>
             </div>
             <button onclick="saveAllApiConfigs()" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-sky-500/20 transition">
               <i class="fa-solid fa-floppy-disk mr-1.5"></i> Guardar y Conectar Todo
@@ -780,72 +725,79 @@
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            
-            <!-- 1. Firebase -->
             <div class="p-5 rounded-2xl bg-slate-900/80 border border-amber-500/20 space-y-3">
-              <div class="flex items-center justify-between">
-                <h4 class="font-bold text-amber-400 flex items-center gap-2"><i class="fa-solid fa-fire"></i> Firebase (Base de Datos Realtime)</h4>
-                <span class="text-[11px] text-slate-400">Firestore</span>
-              </div>
-              <input type="text" id="api-fb-apikey" placeholder="apiKey (AIzaSy...)" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
-              <input type="text" id="api-fb-authdomain" placeholder="authDomain (proyecto.firebaseapp.com)" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
-              <input type="text" id="api-fb-projectid" placeholder="projectId (tu-proyecto-id)" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
-              <input type="text" id="api-fb-storage" placeholder="storageBucket (proyecto.appspot.com)" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
-              <input type="text" id="api-fb-appid" placeholder="appId (1:123456:web:abcdef)" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
+              <h4 class="font-bold text-amber-400 flex items-center gap-2"><i class="fa-solid fa-fire"></i> Firebase</h4>
+              <input type="text" id="api-fb-apikey" placeholder="apiKey" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
+              <input type="text" id="api-fb-authdomain" placeholder="authDomain" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
+              <input type="text" id="api-fb-projectid" placeholder="projectId" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
+              <input type="text" id="api-fb-storage" placeholder="storageBucket" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
+              <input type="text" id="api-fb-appid" placeholder="appId" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
             </div>
 
-            <!-- 2. Cloudinary -->
             <div class="p-5 rounded-2xl bg-slate-900/80 border border-blue-500/20 space-y-3">
-              <div class="flex items-center justify-between">
-                <h4 class="font-bold text-blue-400 flex items-center gap-2"><i class="fa-solid fa-cloud-arrow-up"></i> Cloudinary (Cédulas y Comprobantes)</h4>
-                <span class="text-[11px] text-slate-400">Unsigned Upload</span>
-              </div>
-              <p class="text-[11px] text-slate-400">Sube las fotos de cédula y capturas de pago directamente a tu nube Cloudinary.</p>
-              <input type="text" id="api-cld-cloudname" placeholder="Cloud Name (ej: dxy8abc12)" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
-              <input type="text" id="api-cld-preset" placeholder="Upload Preset Unsigned (ej: tuturno_preset)" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
+              <h4 class="font-bold text-blue-400 flex items-center gap-2"><i class="fa-solid fa-cloud-arrow-up"></i> Cloudinary</h4>
+              <input type="text" id="api-cld-cloudname" placeholder="Cloud Name" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
+              <input type="text" id="api-cld-preset" placeholder="Upload Preset Unsigned" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
             </div>
 
-            <!-- 3. EmailJS -->
             <div class="p-5 rounded-2xl bg-slate-900/80 border border-emerald-500/20 space-y-3">
-              <div class="flex items-center justify-between">
-                <h4 class="font-bold text-emerald-400 flex items-center gap-2"><i class="fa-solid fa-envelope-circle-check"></i> EmailJS (OTP y Facturas)</h4>
-                <span class="text-[11px] text-slate-400">SMTP Automático</span>
-              </div>
-              <input type="text" id="api-ejs-service" placeholder="Service ID (service_xxxxxxx)" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
-              <input type="text" id="api-ejs-tpl-verify" placeholder="Template ID Verificación OTP (template_otp)" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
-              <input type="text" id="api-ejs-tpl-invoice" placeholder="Template ID Factura Aprobada (template_factura)" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
-              <input type="text" id="api-ejs-publickey" placeholder="Public Key (user_xxxxxxxxxxxx)" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
+              <h4 class="font-bold text-emerald-400 flex items-center gap-2"><i class="fa-solid fa-envelope-circle-check"></i> EmailJS</h4>
+              <input type="text" id="api-ejs-service" placeholder="Service ID" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
+              <input type="text" id="api-ejs-tpl-verify" placeholder="Template ID Verificación OTP" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
+              <input type="text" id="api-ejs-tpl-invoice" placeholder="Template ID Factura Aprobada" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
+              <input type="text" id="api-ejs-publickey" placeholder="Public Key" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
             </div>
 
-            <!-- 4. GitHub -->
             <div class="p-5 rounded-2xl bg-slate-900/80 border border-purple-500/20 space-y-3">
-              <div class="flex items-center justify-between">
-                <h4 class="font-bold text-purple-400 flex items-center gap-2"><i class="fa-brands fa-github"></i> GitHub (Repositorio y Hosting)</h4>
-                <span class="text-[11px] text-slate-400">GitHub Pages</span>
-              </div>
-              <input type="text" id="api-gh-user" placeholder="Usuario GitHub (ej: usuario-dev)" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
-              <input type="text" id="api-gh-repo" placeholder="Repositorio (ej: tuturnoahorra-web)" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
-              <div class="p-3 rounded-xl bg-black/40 text-[11px] text-slate-300 space-y-1">
-                <p class="font-semibold text-purple-300">Despliegue rápido en GitHub Pages:</p>
-                <p>1. Sube este archivo como <code class="text-emerald-400">index.html</code> a tu repositorio.</p>
-                <p>2. Ve a <strong>Settings → Pages</strong> y activa la rama <code class="text-emerald-400">main</code>.</p>
-              </div>
+              <h4 class="font-bold text-purple-400 flex items-center gap-2"><i class="fa-brands fa-github"></i> GitHub</h4>
+              <input type="text" id="api-gh-user" placeholder="Usuario GitHub" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
+              <input type="text" id="api-gh-repo" placeholder="Repositorio" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
             </div>
-
           </div>
         </div>
       </div>
+    </section>
 
+    <!-- ==================== SECCIÓN DEDICADA: TÉRMINOS Y CONDICIONES ==================== -->
+    <section id="section-terms-conditions" class="hidden fixed inset-0 z-[60] bg-slate-950/95 backdrop-blur-md overflow-y-auto p-4 sm:p-8 flex items-center justify-center">
+      <div class="glass-card rounded-3xl max-w-3xl w-full p-6 sm:p-8 border border-emerald-500/30 shadow-2xl my-auto">
+        <div class="flex items-center justify-between border-b border-white/10 pb-4 mb-5">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-400">Normativa Oficial • TuTurnoAhorra</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">Términos y Condiciones de Participación</h2>
+          </div>
+          <button type="button" onclick="closeTermsSection()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 flex items-center justify-center transition">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div id="terms-content-display" class="bg-slate-900/90 border border-white/10 rounded-2xl p-5 text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-line max-h-[55vh] overflow-y-auto"></div>
+
+        <div class="mt-6 pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p id="terms-status-msg" class="text-xs text-slate-400">
+            Lee las condiciones de fechas de corte, días de gracia y entrega antes de aceptar.
+          </p>
+          <div class="flex w-full sm:w-auto gap-2">
+            <button type="button" onclick="closeTermsSection()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300 font-semibold text-xs sm:text-sm transition">
+              Cerrar
+            </button>
+            <button type="button" onclick="acceptTermsAndReturn()" class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-circle-check"></i>
+              <span>He leído y acepto</span>
+            </button>
+          </div>
+        </div>
+      </div>
     </section>
 
   </main>
 
-  <!-- ==================== FOOTER (Con botón secreto discreto) ==================== -->
+  <!-- ==================== FOOTER ==================== -->
   <footer class="glass-card border-t border-white/10 mt-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-3">
         <span>© 2026 <strong class="text-white">TuTurnoAhorra</strong>. Todos los derechos reservados.</span>
-        <!-- Botón secreto discreto en el pie de página -->
+        <button type="button" onclick="openTermsSection()" class="text-emerald-400 hover:underline">Términos y Condiciones</button>
         <button onclick="openAdminLoginModal()" class="text-slate-600 hover:text-emerald-400 transition px-1.5 py-0.5 rounded" title="Acceso Administrativo">
           <i class="fa-solid fa-lock text-[10px]"></i>
         </button>
@@ -858,27 +810,25 @@
     </div>
   </footer>
 
-  <!-- ==================== BOTÓN FLOTANTE DE WHATSAPP ==================== -->
+  <!-- Botón Flotante WhatsApp -->
   <a id="floating-whatsapp-btn" href="https://wa.me/584121234567" target="_blank" rel="noopener noreferrer"
      class="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-white flex items-center justify-center text-2xl shadow-xl whatsapp-pulse transition-transform hover:scale-110"
      title="Contactar a la Administración por WhatsApp">
     <i class="fa-brands fa-whatsapp"></i>
   </a>
 
-  <!-- ==================== MODAL 1: REGISTRO / LOGIN DE CLIENTES (Con EmailJS OTP) ==================== -->
+  <!-- MODAL 1: REGISTRO / LOGIN CLIENTES -->
   <div id="modal-client-auth" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="glass-card rounded-3xl max-w-md w-full p-6 sm:p-8 border border-emerald-500/30 relative my-8">
       <button onclick="closeModal('modal-client-auth')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 flex items-center justify-center">
         <i class="fa-solid fa-xmark"></i>
       </button>
 
-      <!-- Tabs Login / Registro -->
       <div class="flex gap-2 p-1 rounded-xl bg-slate-900/90 mb-6">
         <button id="auth-tab-login" onclick="switchAuthTab('login')" class="flex-1 py-2 rounded-lg text-xs sm:text-sm font-bold bg-emerald-500 text-slate-950 transition">Iniciar Sesión</button>
         <button id="auth-tab-register" onclick="switchAuthTab('register')" class="flex-1 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 transition">Registrarme</button>
       </div>
 
-      <!-- Formulario Login -->
       <form id="form-client-login" onsubmit="handleClientLogin(event)" class="space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">Correo Electrónico</label>
@@ -896,7 +846,6 @@
         </p>
       </form>
 
-      <!-- Formulario Registro Paso 1: Datos + Envío OTP EmailJS -->
       <form id="form-client-register" onsubmit="handleSendRegistrationOTP(event)" class="hidden space-y-3">
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -938,7 +887,6 @@
         </button>
       </form>
 
-      <!-- Formulario Registro Paso 2: Verificar OTP y Crear Clave Propia -->
       <form id="form-client-verify-otp" onsubmit="handleCompleteRegistration(event)" class="hidden space-y-4">
         <div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xs text-emerald-200">
           Hemos enviado un código de autenticación vía <strong>EmailJS</strong> a <strong id="otp-target-email"></strong>.
@@ -959,7 +907,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 2: ACCESO SECRETO ADMINISTRADOR ==================== -->
+  <!-- MODAL 2: ACCESO SECRETO ADMIN -->
   <div id="modal-admin-login" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass-card rounded-3xl max-w-sm w-full p-6 border border-amber-500/30 relative">
       <button onclick="closeModal('modal-admin-login')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 flex items-center justify-center">
@@ -985,7 +933,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 3: VISOR DE IMAGEN (Cédula / Comprobante) ==================== -->
+  <!-- MODAL 3: VISOR DE IMAGEN -->
   <div id="modal-image-viewer" onclick="closeModal('modal-image-viewer')" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4 cursor-zoom-out">
     <div class="max-w-2xl w-full text-center space-y-3" onclick="event.stopPropagation()">
       <img id="viewer-img-src" src="" alt="Documento" class="max-h-[78vh] mx-auto rounded-2xl border border-white/20 shadow-2xl" />
@@ -994,10 +942,22 @@
     </div>
   </div>
 
- <script>
+  <script>
+    const STORAGE_KEY = 'tuturnoahorra_state_v1';
+
+    const DEFAULT_TERMS = `1. COMPROMISO DE PAGO Y FECHAS DE CORTE: Al inscribirse en un San de TuTurnoAhorra, el participante se compromete a cancelar puntualmente su cuota en las fechas establecidas (días 15 y 30 de cada mes), en dólares estadounidenses (USD) o en bolívares (Bs.) calculados a la tasa oficial del BCV vigente al momento de realizar el pago.
+
+2. DÍAS DE GRACIA Y ENTREGA DE TURNOS: Se otorgan tres (3) días de gracia para efectuar el pago correspondiente, comprendidos del 15 al 18 y del 30 al 03 de cada mes. La entrega del capital al participante beneficiario del turno se realizará al día siguiente después de culminar los días de gracia (es decir, los días 19 y 04, respectivamente), una vez verificados y conciliados los aportes.
+
+3. VALIDACIÓN DE COMPROBANTES: Todo pago debe reportarse subiendo el comprobante legible en la plataforma. La administración validará la operación y emitirá la factura aprobada por correo electrónico.
+
+4. VERIFICACIÓN DE IDENTIDAD (KYC): Es requisito obligatorio registrar dirección exacta, documento de identidad legible y datos bancarios propios para la recepción de fondos.
+
+5. RETRASOS Y PERMANENCIA: Los pagos fuera de los días de gracia podrán generar retrasos o retención temporal del turno. Una vez iniciado el ciclo del San, no se permiten retiros unilaterales sin un reemplazo aprobado por la administración.`;
 
     const DEFAULT_STATE = {
       bcvRate: 54.85,
+      termsText: DEFAULT_TERMS,
       config: {
         whatsapp: '584121234567',
         adminEmail: 'administracion@tuturnoahorra.com',
@@ -1028,27 +988,10 @@
         ]
       },
       apis: {
-        firebase: {
-          apiKey: '',
-          authDomain: '',
-          projectId: '',
-          storageBucket: '',
-          appId: ''
-        },
-        cloudinary: {
-          cloudName: '',
-          uploadPreset: ''
-        },
-        emailjs: {
-          serviceId: '',
-          templateVerifyId: '',
-          templateInvoiceId: '',
-          publicKey: ''
-        },
-        github: {
-          username: 'tuturnoahorra-dev',
-          repo: 'tuturnoahorra-plataforma'
-        }
+        firebase: { apiKey: '', authDomain: '', projectId: '', storageBucket: '', appId: '' },
+        cloudinary: { cloudName: '', uploadPreset: '' },
+        emailjs: { serviceId: '', templateVerifyId: '', templateInvoiceId: '', publicKey: '' },
+        github: { username: 'tuturnoahorra-dev', repo: 'tuturnoahorra-plataforma' }
       },
       sanes: [
         {
@@ -1083,7 +1026,7 @@
           phone: '0414-5551234',
           email: 'carlos@demo.com',
           password: '123456',
-          kycStatus: 'Pendiente', // 'Pendiente' | 'Verificado'
+          kycStatus: 'Pendiente',
           address: 'Av. Bolívar Norte, Residencias El Bosque, Torre B, Piso 4, Valencia, Carabobo.',
           cedulaImg: 'https://placehold.co/600x360/0f172a/34d399?text=Cedula+Escaneada+V-19876543',
           paymentReceive: {
@@ -1093,9 +1036,7 @@
             account: '01340012345678901234',
             digital: 'carlos.mendoza@zelle.com'
           },
-          enrolledSanes: [
-            { sanId: 'san-1', turnNumber: 4 }
-          ]
+          enrolledSanes: [{ sanId: 'san-1', turnNumber: 4 }]
         }
       ],
       receipts: [
@@ -1110,7 +1051,7 @@
           amount: 1371.25,
           reference: '849201',
           imageUrl: 'https://placehold.co/450x700/0f172a/fbbf24?text=Comprobante+Pago+Movil+Ref+849201',
-          status: 'En revisión', // 'En revisión' | 'Aprobado' | 'Rechazado'
+          status: 'En revisión',
           createdAt: '2026-12-03 14:20'
         }
       ]
@@ -1123,14 +1064,11 @@
     let generatedOTP = null;
     let firestoreDb = null;
 
-    // =========================================================================
-    // 2. PERSISTENCIA (LocalStorage + Sincronización Opcional con Firebase)
-    // =========================================================================
     function loadState() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
-          return JSON.parse(saved);
+          return { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...JSON.parse(saved) };
         }
       } catch (e) {
         console.error('Error cargando estado local:', e);
@@ -1141,7 +1079,6 @@
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-        // Si Firebase está inicializado con credenciales reales, sincronizar en la nube
         if (firestoreDb) {
           firestoreDb.collection('tuturnoahorra').doc('globalState').set(appState)
             .catch(err => console.warn('Sincronización Firebase pendiente:', err.message));
@@ -1152,8 +1089,7 @@
     }
 
     function initExternalConnections() {
-      // 1. Inicializar EmailJS si tiene Public Key
-      if (appState.apis.emailjs.publicKey && window.emailjs) {
+      if (appState.apis?.emailjs?.publicKey && window.emailjs) {
         try {
           emailjs.init(appState.apis.emailjs.publicKey);
         } catch (e) {
@@ -1161,10 +1097,9 @@
         }
       }
 
-      // 2. Inicializar Firebase si tiene apiKey y projectId
-      const fb = appState.apis.firebase;
+      const fb = appState.apis?.firebase;
       const statusPill = document.getElementById('firebase-status-pill');
-      if (fb.apiKey && fb.projectId && window.firebase) {
+      if (fb?.apiKey && fb?.projectId && window.firebase) {
         try {
           if (!firebase.apps.length) {
             firebase.initializeApp(fb);
@@ -1174,7 +1109,6 @@
             statusPill.textContent = 'Firebase Conectado';
             statusPill.className = 'px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-xs font-bold';
           }
-          // Escuchar cambios en tiempo real si ya existe el documento
           firestoreDb.collection('tuturnoahorra').doc('globalState').onSnapshot(doc => {
             if (doc.exists) {
               const cloudData = doc.data();
@@ -1191,9 +1125,34 @@
       }
     }
 
-    // =========================================================================
-    // 3. UTILIDADES DE INTERFAZ (Toasts, Modales, Copiar, Conversión)
-    // =========================================================================
+    // Términos y Condiciones
+    function openTermsSection() {
+      const display = document.getElementById('terms-content-display');
+      if (display) display.textContent = appState.termsText || DEFAULT_TERMS;
+      document.getElementById('section-terms-conditions').classList.remove('hidden');
+    }
+
+    function closeTermsSection() {
+      document.getElementById('section-terms-conditions').classList.add('hidden');
+    }
+
+    function acceptTermsAndReturn() {
+      const checkbox = document.getElementById('reg-accept-terms');
+      if (checkbox) checkbox.checked = true;
+      const msg = document.getElementById('terms-status-msg');
+      if (msg) msg.innerHTML = '<span class="text-emerald-400 font-bold">✔ Términos aceptados correctamente.</span>';
+      setTimeout(() => closeTermsSection(), 500);
+    }
+
+    function saveTermsFromAdmin() {
+      const editor = document.getElementById('cfg-terms-editor');
+      if (!editor) return;
+      appState.termsText = editor.value;
+      saveState();
+      showToast('Términos y Condiciones guardados', 'success');
+    }
+
+    // Notificaciones y utilidades
     function showToast(message, type = 'success') {
       const container = document.getElementById('toast-container');
       const toast = document.createElement('div');
@@ -1207,26 +1166,17 @@
         error: 'fa-circle-exclamation text-rose-400',
         info: 'fa-circle-info text-sky-400'
       };
-      toast.className = `pointer-events-auto glass-card border ${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-2xl flex items-start gap-3 text-xs sm:text-sm transition-all duration-300 transform translate-y-0`;
-      toast.innerHTML = `
-        <i class="fa-solid ${icons[type] || icons.info} mt-0.5 text-base"></i>
-        <div class="flex-1 font-medium">${message}</div>
-      `;
+      toast.className = `pointer-events-auto glass-card border ${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-2xl flex items-start gap-3 text-xs sm:text-sm transition-all duration-300`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} mt-0.5 text-base"></i><div class="flex-1 font-medium">${message}</div>`;
       container.appendChild(toast);
       setTimeout(() => {
         toast.style.opacity = '0';
-        toast.style.transform = 'translateY(-10px)';
         setTimeout(() => toast.remove(), 300);
-      }, 4200);
+      }, 3800);
     }
 
     function copyTextToClipboard(text) {
-      const tempInput = document.createElement('textarea');
-      tempInput.value = text;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      document.execCommand('copy');
-      document.body.removeChild(tempInput);
+      navigator.clipboard?.writeText(text).catch(() => {});
       showToast(`Copiado: <strong>${text}</strong>`, 'success');
     }
 
@@ -1235,13 +1185,8 @@
       return ves.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    function openModal(id) {
-      document.getElementById(id).classList.remove('hidden');
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
     function openImageViewer(src, caption = '') {
       document.getElementById('viewer-img-src').src = src;
@@ -1254,14 +1199,11 @@
       if (el) el.scrollIntoView({ behavior: 'smooth' });
     }
 
-    // =========================================================================
-    // 4. CALCULADORA BCV EN TIEMPO REAL
-    // =========================================================================
+    // Calculadora BCV
     function convertCurrency(source) {
       const rate = Number(appState.bcvRate) || 1;
       const usdInput = document.getElementById('calc-usd');
       const vesInput = document.getElementById('calc-ves');
-
       if (source === 'USD') {
         const usd = parseFloat(usdInput.value);
         vesInput.value = isNaN(usd) ? '' : (usd * rate).toFixed(2);
@@ -1283,10 +1225,7 @@
       convertCurrency('USD');
     }
 
-    // =========================================================================
-    // 5. NAVEGACIÓN Y BOTÓN SECRETO DE ADMINISTRADOR
-    // =========================================================================
-    // Triple clic en el logo principal abre el modal de Admin
+    // Acceso secreto Admin
     let logoClickCount = 0;
     let logoClickTimer = null;
     document.getElementById('secret-logo-trigger').addEventListener('click', () => {
@@ -1335,7 +1274,6 @@
       document.getElementById('view-public').classList.add('hidden');
       document.getElementById('view-client').classList.add('hidden');
       document.getElementById('view-admin').classList.add('hidden');
-
       document.getElementById(`view-${viewName}`).classList.remove('hidden');
       renderNavbar();
 
@@ -1373,9 +1311,7 @@
       }
     }
 
-    // =========================================================================
-    // 6. REGISTRO CON EMAILJS OTP, CREACIÓN DE CLAVE Y LOGIN DE CLIENTE
-    // =========================================================================
+    // Autenticación Cliente
     function openAuthModal(tab = 'login') {
       switchAuthTab(tab);
       openModal('modal-client-auth');
@@ -1424,7 +1360,6 @@
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando correo...';
 
-      // Intentar envío real con EmailJS si está configurado
       const ejs = appState.apis.emailjs;
       let sentReal = false;
       if (ejs.serviceId && ejs.templateVerifyId && ejs.publicKey && window.emailjs) {
@@ -1447,13 +1382,11 @@
       document.getElementById('form-client-register').classList.add('hidden');
       document.getElementById('form-client-verify-otp').classList.remove('hidden');
       document.getElementById('otp-target-email').textContent = pendingRegistrationData.email;
-      
-      // Mostrar hint en modo prueba si no hay claves reales de EmailJS configuradas aún
       document.getElementById('demo-otp-hint').textContent = sentReal
         ? 'Revisa tu bandeja de entrada o spam.'
         : `(Modo Prueba Local - Tu código OTP es: ${generatedOTP})`;
 
-      showToast('Código de verificación generado y enviado', 'success');
+      showToast('Código de verificación enviado', 'success');
     }
 
     async function handleCompleteRegistration(e) {
@@ -1462,7 +1395,7 @@
       const newPassword = document.getElementById('reg-new-password').value;
 
       if (inputCode !== generatedOTP) {
-        showToast('El código OTP no coincide. Verifica e intenta de nuevo.', 'error');
+        showToast('El código OTP no coincide.', 'error');
         return;
       }
 
@@ -1480,34 +1413,22 @@
       appState.users.push(newUser);
       saveState();
 
-      // Notificar al administrador sobre el nuevo usuario registrado vía EmailJS si está configurado
-      const ejs = appState.apis.emailjs;
-      if (ejs.serviceId && ejs.templateVerifyId && ejs.publicKey && window.emailjs) {
-        emailjs.send(ejs.serviceId, ejs.templateVerifyId, {
-          to_name: 'Administrador TuTurnoAhorra',
-          to_email: appState.config.adminEmail,
-          otp_code: `Nuevo registro: ${newUser.name} ${newUser.lastname} (${newUser.cedula}) - ${newUser.email}`
-        }).catch(() => {});
-      }
-
       currentUser = newUser;
       closeModal('modal-client-auth');
       switchView('client');
       setClientTab('kyc');
-      showToast('¡Cuenta creada y verificada! Completa tu perfil KYC.', 'success');
+      showToast('¡Cuenta creada! Completa tu verificación KYC.', 'success');
     }
 
     function handleClientLogin(e) {
       e.preventDefault();
       const email = document.getElementById('login-email').value.trim().toLowerCase();
       const pass = document.getElementById('login-password').value;
-
       const found = appState.users.find(u => u.email.toLowerCase() === email && u.password === pass);
       if (!found) {
         showToast('Correo o contraseña incorrectos.', 'error');
         return;
       }
-
       currentUser = found;
       closeModal('modal-client-auth');
       switchView('client');
@@ -1520,9 +1441,7 @@
       showToast('Sesión cerrada correctamente', 'info');
     }
 
-    // =========================================================================
-    // 7. SUBIDA DE IMÁGENES (Cloudinary Real o Base64 Local Automático)
-    // =========================================================================
+    // Subida de imágenes
     function previewImageFile(event, imgElementId) {
       const file = event.target.files[0];
       if (!file) return;
@@ -1541,7 +1460,6 @@
       if (!file) return null;
 
       const cld = appState.apis.cloudinary;
-      // Si el administrador configuró Cloudinary, subir directo a la API
       if (cld.cloudName && cld.uploadPreset) {
         try {
           const formData = new FormData();
@@ -1554,11 +1472,10 @@
           const data = await resp.json();
           if (data.secure_url) return data.secure_url;
         } catch (err) {
-          console.warn('Error subiendo a Cloudinary, usando respaldo local:', err);
+          console.warn('Error Cloudinary, respaldo local:', err);
         }
       }
 
-      // Respaldo inmediato comprimido para que funcione sin claves externas
       return new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -1579,9 +1496,7 @@
       });
     }
 
-    // =========================================================================
-    // 8. CATÁLOGO PÚBLICO DE SANES E INSCRIPCIÓN
-    // =========================================================================
+    // Sanes públicos
     function renderPublicSanes() {
       const grid = document.getElementById('public-sanes-grid');
       const activeSanes = appState.sanes.filter(s => s.active);
@@ -1615,7 +1530,6 @@
                 <p class="text-xs text-slate-400 mt-1">${san.description || 'Ahorro rotativo garantizado.'}</p>
               </div>
 
-              <!-- Precios en $ y Bs BCV -->
               <div class="p-4 rounded-2xl bg-slate-900/80 border border-white/5 space-y-1">
                 <div class="flex items-baseline justify-between">
                   <span class="text-xs text-slate-400">Cuota:</span>
@@ -1631,7 +1545,6 @@
                 </div>
               </div>
 
-              <!-- Barra de cupos -->
               <div class="space-y-1.5">
                 <div class="flex justify-between text-xs">
                   <span class="text-slate-400">Cupos ocupados: ${san.occupiedSlots}/${san.totalSlots}</span>
@@ -1671,29 +1584,22 @@
 
       const san = appState.sanes.find(s => s.id === sanId);
       if (!san || san.occupiedSlots >= san.totalSlots) return;
-
-      if (currentUser.enrolledSanes.some(es => es.sanId === sanId)) {
-        showToast('Ya participas en este San', 'info');
-        return;
-      }
+      if (currentUser.enrolledSanes.some(es => es.sanId === sanId)) return;
 
       san.occupiedSlots += 1;
       const assignedTurn = san.occupiedSlots;
       currentUser.enrolledSanes.push({ sanId: san.id, turnNumber: assignedTurn });
 
-      // Sincronizar usuario en array principal
       const idx = appState.users.findIndex(u => u.id === currentUser.id);
       if (idx !== -1) appState.users[idx] = currentUser;
 
       saveState();
       renderPublicSanes();
       switchView('client');
-      showToast(`¡Te uniste a "${san.name}"! Tu número de turno es el #${assignedTurn}`, 'success');
+      showToast(`¡Te uniste a "${san.name}"! Tu turno es el #${assignedTurn}`, 'success');
     }
 
-    // =========================================================================
-    // 9. PANEL PRIVADO DEL CLIENTE
-    // =========================================================================
+    // Panel Cliente
     function setClientTab(tab) {
       ['sanes', 'pay', 'receive', 'kyc'].forEach(t => {
         document.getElementById(`client-tab-${t}`).classList.add('hidden');
@@ -1706,7 +1612,6 @@
 
     function renderClientDashboard() {
       if (!currentUser) return;
-      // Refrescar referencia desde appState
       currentUser = appState.users.find(u => u.id === currentUser.id) || currentUser;
 
       document.getElementById('client-avatar-initials').textContent = `${currentUser.name[0] || ''}${currentUser.lastname[0] || ''}`.toUpperCase();
@@ -1727,11 +1632,10 @@
         kycFormBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300';
       }
 
-      // Render Sanes Inscritos
       const enrolledContainer = document.getElementById('client-enrolled-sanes');
       const selectSan = document.getElementById('receipt-san-select');
       if (!currentUser.enrolledSanes.length) {
-        enrolledContainer.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">Aún no estás inscrito en ningún San. Explora los planes disponibles en el inicio.</p>`;
+        enrolledContainer.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">Aún no estás inscrito en ningún San.</p>`;
         selectSan.innerHTML = appState.sanes.map(s => `<option value="${s.id}">${s.name} ($${s.amountUsd})</option>`).join('');
       } else {
         enrolledContainer.innerHTML = currentUser.enrolledSanes.map(es => {
@@ -1757,7 +1661,6 @@
         }).join('');
       }
 
-      // Render Comprobantes del Cliente
       const userReceipts = appState.receipts.filter(r => r.userId === currentUser.id);
       const receiptsContainer = document.getElementById('client-receipts-list');
       if (!userReceipts.length) {
@@ -1785,7 +1688,6 @@
         }).join('');
       }
 
-      // Render Cuentas Bancarias de la Empresa
       const compContainer = document.getElementById('client-company-accounts');
       compContainer.innerHTML = appState.config.companyAccounts.map(acc => `
         <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-white/10 space-y-1">
@@ -1800,7 +1702,6 @@
         </div>
       `).join('');
 
-      // Precargar formularios de cobro y KYC del cliente
       const pr = currentUser.paymentReceive || {};
       document.getElementById('pay-bank').value = pr.bank || '';
       document.getElementById('pay-phone').value = pr.phone || '';
@@ -1823,11 +1724,9 @@
       const san = appState.sanes.find(s => s.id === sanId);
       const hint = document.getElementById('receipt-calc-hint');
       if (!san || !hint) return;
-      if (currency === 'VES') {
-        hint.textContent = `Cuota sugerida: Bs. ${formatBs(san.amountUsd)} (Tasa BCV: ${appState.bcvRate})`;
-      } else {
-        hint.textContent = `Cuota sugerida: $${Number(san.amountUsd).toFixed(2)} USD`;
-      }
+      hint.textContent = currency === 'VES'
+        ? `Cuota sugerida: Bs. ${formatBs(san.amountUsd)} (Tasa BCV: ${appState.bcvRate})`
+        : `Cuota sugerida: $${Number(san.amountUsd).toFixed(2)} USD`;
     }
 
     async function handleUploadReceipt(e) {
@@ -1867,7 +1766,7 @@
 
       renderClientDashboard();
       setClientTab('sanes');
-      showToast('Comprobante enviado correctamente. La administración lo revisará pronto.', 'success');
+      showToast('Comprobante enviado correctamente.', 'success');
     }
 
     function handleSaveClientPaymentDetails(e) {
@@ -1907,17 +1806,16 @@
       showToast('Expediente KYC actualizado y enviado a revisión.', 'success');
     }
 
-    // =========================================================================
-    // 10. PANEL PRIVADO DE ADMINISTRACIÓN
-    // =========================================================================
+    // Panel Admin
     function setAdminTab(tab) {
       ['receipts', 'users', 'sanes', 'company', 'design', 'apis'].forEach(t => {
         document.getElementById(`admin-tab-${t}`).classList.add('hidden');
         const btn = document.getElementById(`atab-btn-${t}`);
-        btn.className = 'admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap glass-card text-slate-300 hover:text-white transition';
+        if (btn) btn.className = 'admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap glass-card text-slate-300 hover:text-white transition';
       });
       document.getElementById(`admin-tab-${tab}`).classList.remove('hidden');
-      document.getElementById(`atab-btn-${tab}`).className = 'admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-amber-500 text-slate-950 transition';
+      const activeBtn = document.getElementById(`atab-btn-${tab}`);
+      if (activeBtn) activeBtn.className = 'admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-amber-500 text-slate-950 transition';
     }
 
     function updateBcvRate() {
@@ -1930,19 +1828,97 @@
       saveState();
       document.getElementById('admin-bcv-input').value = '';
       refreshAllUI();
-      showToast(`Tasa BCV actualizada a ${val.toFixed(2)} Bs/$ en toda la plataforma`, 'success');
+      showToast(`Tasa BCV actualizada a ${val.toFixed(2)} Bs/$`, 'success');
+    }
+
+    function openAddReceiptModal() {
+      const userName = prompt('Nombre del cliente:');
+      if (!userName) return;
+      const sanName = prompt('Nombre del San:') || 'San General';
+      const amount = parseFloat(prompt('Monto (ej: 50 o 2742.50):') || '0');
+      const reference = prompt('Número de referencia:') || 'MANUAL';
+      appState.receipts.push({
+        id: 'rec-' + Date.now(),
+        userId: 'manual',
+        userName: userName.trim(),
+        userEmail: '',
+        sanId: 'manual',
+        sanName: sanName.trim(),
+        currency: 'VES',
+        amount: isNaN(amount) ? 0 : amount,
+        reference: reference.trim(),
+        imageUrl: 'https://placehold.co/450x700/0f172a/34d399?text=Comprobante+Manual',
+        status: 'En revisión',
+        createdAt: new Date().toLocaleString('es-VE', { dateStyle: 'short', timeStyle: 'short' })
+      });
+      saveState();
+      renderAdminDashboard();
+      showToast('Comprobante agregado', 'success');
+    }
+
+    function deleteReceiptItem(receiptId) {
+      appState.receipts = appState.receipts.filter(r => r.id !== receiptId);
+      saveState();
+      renderAdminDashboard();
+      showToast('Comprobante eliminado', 'info');
+    }
+
+    function clearAllReceipts() {
+      appState.receipts = [];
+      saveState();
+      renderAdminDashboard();
+      showToast('Lista de comprobantes vaciada', 'info');
+    }
+
+    function openAddUserExpedienteModal() {
+      const name = prompt('Nombre:');
+      if (!name) return;
+      const lastname = prompt('Apellido:') || '';
+      const cedula = prompt('Cédula:') || '';
+      const phone = prompt('Teléfono:') || '';
+      const address = prompt('Dirección exacta:') || '';
+      appState.users.push({
+        id: 'user-' + Date.now(),
+        name: name.trim(),
+        lastname: lastname.trim(),
+        cedula: cedula.trim(),
+        phone: phone.trim(),
+        email: '',
+        password: '',
+        kycStatus: 'Pendiente',
+        address: address.trim(),
+        cedulaImg: '',
+        paymentReceive: { bank: '', phone: '', cedula: cedula.trim(), account: '', digital: '' },
+        enrolledSanes: []
+      });
+      saveState();
+      renderAdminDashboard();
+      showToast('Expediente agregado', 'success');
+    }
+
+    function deleteUserItem(userId) {
+      appState.users = appState.users.filter(u => u.id !== userId);
+      saveState();
+      renderAdminDashboard();
+      showToast('Expediente eliminado', 'info');
+    }
+
+    function clearAllUserExpedientes() {
+      appState.users = [];
+      saveState();
+      renderAdminDashboard();
+      showToast('Expedientes vaciados', 'info');
     }
 
     function renderAdminDashboard() {
       document.getElementById('admin-current-bcv').textContent = `${Number(appState.bcvRate).toFixed(2)} Bs/$`;
 
-      // 1. Comprobantes Recibidos
       const pendingCount = appState.receipts.filter(r => r.status === 'En revisión').length;
       document.getElementById('admin-pending-count').textContent = `${pendingCount} Pendientes`;
 
       const recList = document.getElementById('admin-receipts-list');
       if (!appState.receipts.length) {
-        recList.innerHTML = `<p class="text-xs text-slate-400">No hay comprobantes registrados.</p>`;
+        recList.innerHTML = `<p class="col-span-full text-xs text-slate-400">No hay comprobantes registrados.</p>`;
       } else {
         recList.innerHTML = appState.receipts.slice().reverse().map(r => {
           const statusColor = r.status === 'Aprobado' ? 'text-emerald-400' : r.status === 'Rechazado' ? 'text-rose-400' : 'text-amber-400';
@@ -1959,12 +1935,15 @@
                 <img src="${r.imageUrl}" onclick="openImageViewer('${r.imageUrl}', 'Comprobante de ${r.userName} - Ref: ${r.reference}')" alt="Captura" class="w-16 h-20 object-cover rounded-xl border border-white/15 cursor-zoom-in hover:scale-105 transition" />
               </div>
 
-              <div class="flex gap-2 pt-2 border-t border-white/10">
+              <div class="flex flex-wrap gap-2 pt-2 border-t border-white/10">
                 <button onclick="processReceipt('${r.id}', 'Aprobado')" class="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
-                  <i class="fa-solid fa-check mr-1"></i> Aprobar y Enviar Factura
+                  <i class="fa-solid fa-check mr-1"></i> Aprobar
                 </button>
                 <button onclick="processReceipt('${r.id}', 'Rechazado')" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-bold text-xs border border-rose-500/30 transition">
                   Rechazar
+                </button>
+                <button onclick="deleteReceiptItem('${r.id}')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 font-bold text-xs border border-white/10 transition">
+                  <i class="fa-solid fa-trash"></i>
                 </button>
               </div>
             </div>
@@ -1972,45 +1951,51 @@
         }).join('');
       }
 
-      // 2. Expedientes de Clientes
       const usersList = document.getElementById('admin-users-list');
-      usersList.innerHTML = appState.users.map(u => {
-        const pr = u.paymentReceive || {};
-        return `
-          <div class="p-4 rounded-2xl bg-slate-900/85 border border-white/10 space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <h4 class="font-bold text-white text-base">${u.name} ${u.lastname}</h4>
-                <p class="text-xs text-emerald-400 font-mono">${u.cedula} • ${u.phone}</p>
-                <p class="text-xs text-slate-400">${u.email}</p>
+      if (!appState.users.length) {
+        usersList.innerHTML = `<p class="col-span-full text-xs text-slate-400">No hay expedientes registrados.</p>`;
+      } else {
+        usersList.innerHTML = appState.users.map(u => {
+          const pr = u.paymentReceive || {};
+          return `
+            <div class="p-4 rounded-2xl bg-slate-900/85 border border-white/10 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h4 class="font-bold text-white text-base">${u.name} ${u.lastname}</h4>
+                  <p class="text-xs text-emerald-400 font-mono">${u.cedula} • ${u.phone}</p>
+                  <p class="text-xs text-slate-400">${u.email || 'Sin correo'}</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${u.kycStatus === 'Verificado' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
+                  ${u.kycStatus}
+                </span>
               </div>
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${u.kycStatus === 'Verificado' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
-                ${u.kycStatus}
-              </span>
-            </div>
 
-            <div class="p-3 rounded-xl bg-black/35 text-xs space-y-1 text-slate-300">
-              <p><strong class="text-slate-400">Dirección:</strong> ${u.address || 'Sin registrar'}</p>
-              <p><strong class="text-slate-400">Cobro Pago Móvil:</strong> ${pr.bank || '-'} • ${pr.phone || '-'} • ${pr.cedula || '-'}</p>
-              ${pr.digital ? `<p><strong class="text-slate-400">Zelle/Binance:</strong> ${pr.digital}</p>` : ''}
-            </div>
+              <div class="p-3 rounded-xl bg-black/35 text-xs space-y-1 text-slate-300">
+                <p><strong class="text-slate-400">Dirección:</strong> ${u.address || 'Sin registrar'}</p>
+                <p><strong class="text-slate-400">Cobro Pago Móvil:</strong> ${pr.bank || '-'} • ${pr.phone || '-'} • ${pr.cedula || '-'}</p>
+              </div>
 
-            <div class="flex items-center justify-between gap-2 pt-1">
-              ${u.cedulaImg
-                ? `<button onclick="openImageViewer('${u.cedulaImg}', 'Cédula de ${u.name} ${u.lastname} (${u.cedula})')" class="px-3 py-1.5 rounded-xl bg-sky-500/20 text-sky-300 text-xs font-semibold border border-sky-500/30">
-                    <i class="fa-solid fa-id-card mr-1"></i> Ver Cédula Escaneada
-                   </button>`
-                : `<span class="text-[11px] text-slate-500">Sin foto de cédula</span>`
-              }
-              <button onclick="toggleUserKyc('${u.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">
-                ${u.kycStatus === 'Verificado' ? 'Marcar Pendiente' : 'Aprobar Expediente KYC'}
-              </button>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div class="flex gap-2">
+                  ${u.cedulaImg
+                    ? `<button onclick="openImageViewer('${u.cedulaImg}', 'Cédula de ${u.name} ${u.lastname} (${u.cedula})')" class="px-3 py-1.5 rounded-xl bg-sky-500/20 text-sky-300 text-xs font-semibold border border-sky-500/30">
+                        Ver Cédula
+                       </button>`
+                    : `<span class="text-[11px] text-slate-500">Sin cédula</span>`
+                  }
+                  <button onclick="deleteUserItem('${u.id}')" class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 text-xs font-bold border border-rose-500/30">
+                    Eliminar
+                  </button>
+                </div>
+                <button onclick="toggleUserKyc('${u.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">
+                  ${u.kycStatus === 'Verificado' ? 'Marcar Pendiente' : 'Aprobar KYC'}
+                </button>
+              </div>
             </div>
-          </div>
-        `;
-      }).join('');
+          `;
+        }).join('');
+      }
 
-      // 3. Gestión de Sanes
       const adminSanesList = document.getElementById('admin-sanes-list');
       adminSanesList.innerHTML = appState.sanes.map(s => `
         <div class="p-4 rounded-2xl bg-slate-900/85 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -2018,18 +2003,16 @@
             <h4 class="font-bold text-white text-sm">${s.name}</h4>
             <p class="text-xs text-slate-400">$${s.amountUsd} (Bs. ${formatBs(s.amountUsd)}) • ${s.frequency} • Cupos: ${s.occupiedSlots}/${s.totalSlots}</p>
           </div>
-          <div class="flex items-center gap-2">
-            <button onclick="deleteSan('${s.id}')" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-bold border border-rose-500/30">
-              <i class="fa-solid fa-trash mr-1"></i> Eliminar
-            </button>
-          </div>
+          <button onclick="deleteSan('${s.id}')" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-bold border border-rose-500/30">
+            <i class="fa-solid fa-trash mr-1"></i> Eliminar
+          </button>
         </div>
       `).join('');
 
-      // 4. Configuración General y Cuentas Empresa
       document.getElementById('cfg-whatsapp').value = appState.config.whatsapp;
       document.getElementById('cfg-admin-email').value = appState.config.adminEmail;
       document.getElementById('cfg-admin-pass').value = appState.config.adminPassword;
+      document.getElementById('cfg-terms-editor').value = appState.termsText || DEFAULT_TERMS;
 
       const adminAccList = document.getElementById('admin-company-accounts-list');
       adminAccList.innerHTML = appState.config.companyAccounts.map(acc => `
@@ -2045,26 +2028,21 @@
         </div>
       `).join('');
 
-      // 5. Personalización Visual
       document.getElementById('design-bg-mode').value = appState.config.bgMode;
       document.getElementById('design-gif-url').value = appState.config.bgGifUrl;
       renderFontSelector();
 
-      // 6. APIs y Conexiones
       document.getElementById('api-fb-apikey').value = appState.apis.firebase.apiKey || '';
       document.getElementById('api-fb-authdomain').value = appState.apis.firebase.authDomain || '';
       document.getElementById('api-fb-projectid').value = appState.apis.firebase.projectId || '';
       document.getElementById('api-fb-storage').value = appState.apis.firebase.storageBucket || '';
       document.getElementById('api-fb-appid').value = appState.apis.firebase.appId || '';
-
       document.getElementById('api-cld-cloudname').value = appState.apis.cloudinary.cloudName || '';
       document.getElementById('api-cld-preset').value = appState.apis.cloudinary.uploadPreset || '';
-
       document.getElementById('api-ejs-service').value = appState.apis.emailjs.serviceId || '';
       document.getElementById('api-ejs-tpl-verify').value = appState.apis.emailjs.templateVerifyId || '';
       document.getElementById('api-ejs-tpl-invoice').value = appState.apis.emailjs.templateInvoiceId || '';
       document.getElementById('api-ejs-publickey').value = appState.apis.emailjs.publicKey || '';
-
       document.getElementById('api-gh-user').value = appState.apis.github.username || '';
       document.getElementById('api-gh-repo').value = appState.apis.github.repo || '';
     }
@@ -2077,9 +2055,8 @@
       renderAdminDashboard();
 
       if (newStatus === 'Aprobado') {
-        // Disparar correo automático de Factura Aprobada vía EmailJS
         const ejs = appState.apis.emailjs;
-        if (ejs.serviceId && ejs.templateInvoiceId && ejs.publicKey && window.emailjs) {
+        if (ejs.serviceId && ejs.templateInvoiceId && ejs.publicKey && window.emailjs && receipt.userEmail) {
           try {
             await emailjs.send(ejs.serviceId, ejs.templateInvoiceId, {
               to_name: receipt.userName,
@@ -2089,15 +2066,15 @@
               reference: receipt.reference,
               status: 'FACTURA APROBADA'
             });
-            showToast(`Pago aprobado y factura enviada vía EmailJS a ${receipt.userEmail}`, 'success');
+            showToast(`Pago aprobado y factura enviada a ${receipt.userEmail}`, 'success');
             return;
           } catch (err) {
             console.warn('EmailJS invoice error:', err);
           }
         }
-        showToast(`Comprobante APROBADO. Notificación de factura registrada para ${receipt.userEmail}`, 'success');
+        showToast('Comprobante APROBADO', 'success');
       } else {
-        showToast(`Comprobante marcado como Rechazado`, 'info');
+        showToast('Comprobante marcado como Rechazado', 'info');
       }
     }
 
@@ -2107,7 +2084,7 @@
       user.kycStatus = user.kycStatus === 'Verificado' ? 'Pendiente' : 'Verificado';
       saveState();
       renderAdminDashboard();
-      showToast(`Estado KYC de ${user.name} actualizado a: ${user.kycStatus}`, 'success');
+      showToast(`KYC de ${user.name}: ${user.kycStatus}`, 'success');
     }
 
     function handleCreateSan(e) {
@@ -2127,14 +2104,14 @@
       saveState();
       e.target.reset();
       refreshAllUI();
-      showToast(`San "${newSan.name}" publicado correctamente`, 'success');
+      showToast(`San "${newSan.name}" publicado`, 'success');
     }
 
     function deleteSan(sanId) {
       appState.sanes = appState.sanes.filter(s => s.id !== sanId);
       saveState();
       refreshAllUI();
-      showToast('San eliminado de la plataforma', 'info');
+      showToast('San eliminado', 'info');
     }
 
     function handleSaveGeneralConfig(e) {
@@ -2144,7 +2121,7 @@
       appState.config.adminPassword = document.getElementById('cfg-admin-pass').value.trim();
       saveState();
       refreshAllUI();
-      showToast('Configuración general actualizada', 'success');
+      showToast('Configuración general guardada', 'success');
     }
 
     function handleAddCompanyAccount(e) {
@@ -2158,7 +2135,7 @@
       saveState();
       e.target.reset();
       renderAdminDashboard();
-      showToast('Cuenta bancaria agregada', 'success');
+      showToast('Cuenta agregada', 'success');
     }
 
     function deleteCompanyAccount(accId) {
@@ -2190,15 +2167,12 @@
         username: document.getElementById('api-gh-user').value.trim(),
         repo: document.getElementById('api-gh-repo').value.trim()
       };
-
       saveState();
       initExternalConnections();
-      showToast('Credenciales de conexión guardadas y activadas', 'success');
+      showToast('Conexiones guardadas', 'success');
     }
 
-    // =========================================================================
-    // 11. PERSONALIZACIÓN DE FONDO ANIMADO (CANVAS / GIF) Y TIPOGRAFÍAS
-    // =========================================================================
+    // Personalización fondo y fuentes
     function renderFontSelector() {
       const sel = document.getElementById('design-font-select');
       if (!sel) return;
@@ -2218,15 +2192,13 @@
       const input = document.getElementById('design-new-font-name');
       const fontName = input.value.trim();
       if (!fontName) return;
-      if (!appState.config.fonts.includes(fontName)) {
-        appState.config.fonts.push(fontName);
-      }
+      if (!appState.config.fonts.includes(fontName)) appState.config.fonts.push(fontName);
       appState.config.activeFont = fontName;
       input.value = '';
       applyFontToDocument(fontName);
       renderFontSelector();
       saveState();
-      showToast(`Fuente "${fontName}" agregada y aplicada`, 'success');
+      showToast(`Fuente "${fontName}" aplicada`, 'success');
     }
 
     function applyFontToDocument(fontName) {
@@ -2236,24 +2208,17 @@
       document.documentElement.style.setProperty('--app-font', `'${fontName}', sans-serif`);
     }
 
-    function setPresetBg(mode, url) {
-      document.getElementById('design-bg-mode').value = mode;
-      document.getElementById('design-gif-url').value = url;
-      applyThemeFromAdmin(true);
-    }
-
     function applyThemeFromAdmin(notify = false) {
       appState.config.bgMode = document.getElementById('design-bg-mode').value;
       appState.config.bgGifUrl = document.getElementById('design-gif-url').value.trim();
       applyBackgroundVisuals();
       saveState();
-      if (notify) showToast('Fondo en movimiento actualizado', 'success');
+      if (notify) showToast('Fondo actualizado', 'success');
     }
 
     function applyBackgroundVisuals() {
       const mediaLayer = document.getElementById('bg-media-layer');
       const canvasLayer = document.getElementById('bg-canvas-layer');
-
       if (appState.config.bgMode === 'gif-url' && appState.config.bgGifUrl) {
         mediaLayer.style.backgroundImage = `url('${appState.config.bgGifUrl}')`;
         canvasLayer.style.opacity = '0.25';
@@ -2263,7 +2228,6 @@
       }
     }
 
-    // Animación de partículas y ondas financieras en Canvas (60fps ligero y responsivo)
     function initAnimatedBackgroundCanvas() {
       const canvas = document.getElementById('bg-canvas-layer');
       const ctx = canvas.getContext('2d');
@@ -2290,7 +2254,6 @@
         ctx.clearRect(0, 0, width, height);
         tick += 0.012;
 
-        // Ondas suaves en el fondo
         ctx.beginPath();
         for (let x = 0; x <= width; x += 25) {
           const y = height * 0.65 + Math.sin(x * 0.004 + tick) * 35 + Math.cos(x * 0.002 - tick) * 20;
@@ -2301,7 +2264,6 @@
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        // Nodos y conexiones financieras
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
           p.x += p.vx;
@@ -2332,16 +2294,12 @@
       draw();
     }
 
-    // =========================================================================
-    // 12. SINCRONIZACIÓN GLOBAL DE INTERFAZ AL CARGAR
-    // =========================================================================
     function refreshAllUI() {
       const rateFormatted = Number(appState.bcvRate).toFixed(2);
       document.getElementById('header-bcv-rate').textContent = rateFormatted;
       document.getElementById('calc-rate-badge').textContent = rateFormatted;
       document.getElementById('footer-bcv-rate').textContent = rateFormatted;
 
-      // Actualizar enlace flotante de WhatsApp
       const waBtn = document.getElementById('floating-whatsapp-btn');
       const msg = encodeURIComponent('Hola Administración de TuTurnoAhorra, necesito información sobre los Sanes activos.');
       waBtn.href = `https://wa.me/${appState.config.whatsapp}?text=${msg}`;
