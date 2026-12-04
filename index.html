@@ -987,11 +987,20 @@
           }
         ]
       },
-      apis: {
-        firebase: { apiKey: '', authDomain: '', projectId: '', storageBucket: '', appId: '' },
+     apis: {
+        firebase: {
+          apiKey: 'AIzaSyDTVtf86od_Ro81M0pxPTLZzw5soPYbLEU',
+          authDomain: 'tuturnoahorra.firebaseapp.com',
+          projectId: 'tuturnoahorra',
+          storageBucket: 'tuturnoahorra.firebasestorage.app',
+          appId: '1:750874996595:web:91872a5a48f0ef30a15f06'
+        },
         cloudinary: { cloudName: '', uploadPreset: '' },
         emailjs: { serviceId: '', templateVerifyId: '', templateInvoiceId: '', publicKey: '' },
-        github: { username: 'tuturnoahorra-dev', repo: 'tuturnoahorra-plataforma' }
+        github: {
+          username: 'breidyacuna',
+          repo: 'Cooperativas y sanes'
+        }
       },
       sanes: [
         {
@@ -2045,6 +2054,8 @@
       document.getElementById('api-ejs-publickey').value = appState.apis.emailjs.publicKey || '';
       document.getElementById('api-gh-user').value = appState.apis.github.username || '';
       document.getElementById('api-gh-repo').value = appState.apis.github.repo || '';
+      const ghTokenEl = document.getElementById('api-gh-token');
+if (ghTokenEl) ghTokenEl.value = localStorage.getItem('tta_gh_token') || '';
     }
 
     async function processReceipt(receiptId, newStatus) {
