@@ -1369,19 +1369,28 @@
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando correo...';
 
-      const ejs = appState.apis.emailjs;
+     const ejs = appState.apis.emailjs;
       let sentReal = false;
       if (ejs.serviceId && ejs.templateVerifyId && ejs.publicKey && window.emailjs) {
         try {
-          await emailjs.send(ejs.serviceId, ejs.templateVerifyId, {
-            to_name: pendingRegistrationData.name,
-            to_email: pendingRegistrationData.email,
-            otp_code: generatedOTP,
-            admin_email: appState.config.adminEmail
-          });
+          await emailjs.send(
+            ejs.serviceId,
+            ejs.templateVerifyId,
+            {
+              email: pendingRegistrationData.email,
+              to_email: pendingRegistrationData.email,
+              to_name: pendingRegistrationData.name,
+              verification_code: generatedOTP,
+              otp_code: generatedOTP,
+              app_name: 'TuTurnoAhorra',
+              title: 'Tu código de verificación',
+              admin_email: appState.config?.adminEmail || ''
+            },
+            ejs.publicKey
+          );
           sentReal = true;
         } catch (err) {
-          console.warn('EmailJS fallback modo demo:', err);
+          console.error('Error real enviando verificación EmailJS:', err);
         }
       }
 
