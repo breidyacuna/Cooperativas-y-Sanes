@@ -2317,19 +2317,25 @@ if (ghTokenEl) ghTokenEl.value = localStorage.getItem('tta_gh_token') || '';
     }
 
     function refreshAllUI() {
-      const rateFormatted = Number(appState.bcvRate).toFixed(2);
-      document.getElementById('header-bcv-rate').textContent = rateFormatted;
-      document.getElementById('calc-rate-badge').textContent = rateFormatted;
-      document.getElementById('footer-bcv-rate').textContent = rateFormatted;
+      renderNavbar();
+
+      const rateFormatted = (Number(appState.bcvRate) || 54.85).toFixed(2);
+      const headerRate = document.getElementById('header-bcv-rate');
+      const calcBadge = document.getElementById('calc-rate-badge');
+      const footerRate = document.getElementById('footer-bcv-rate');
+      if (headerRate) headerRate.textContent = rateFormatted;
+      if (calcBadge) calcBadge.textContent = rateFormatted;
+      if (footerRate) footerRate.textContent = rateFormatted;
 
       const waBtn = document.getElementById('floating-whatsapp-btn');
-      const msg = encodeURIComponent('Hola Administración de TuTurnoAhorra, necesito información sobre los Sanes activos.');
-      waBtn.href = `https://wa.me/${appState.config.whatsapp}?text=${msg}`;
+      if (waBtn) {
+        const msg = encodeURIComponent('Hola Administración de TuTurnoAhorra, necesito información sobre los Sanes activos.');
+        waBtn.href = `https://wa.me/${appState.config?.whatsapp || '584121234567'}?text=${msg}`;
+      }
 
-      applyFontToDocument(appState.config.activeFont);
+      applyFontToDocument(appState.config?.activeFont || 'Poppins');
       applyBackgroundVisuals();
       convertCurrency('USD');
-      renderNavbar();
       renderPublicSanes();
 
       if (currentUser) renderClientDashboard();
