@@ -754,10 +754,27 @@
             </div>
 
             <div class="p-5 rounded-2xl bg-slate-900/80 border border-purple-500/20 space-y-3">
-              <h4 class="font-bold text-purple-400 flex items-center gap-2"><i class="fa-brands fa-github"></i> GitHub</h4>
-              <input type="text" id="api-gh-user" placeholder="Usuario GitHub" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
-              <input type="text" id="api-gh-repo" placeholder="Repositorio" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
-              <input type="password" id="api-gh-token" placeholder="Token Personal GitHub (Opcional)" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
+              <div class="flex items-center justify-between">
+                <h4 class="font-bold text-purple-400 flex items-center gap-2"><i class="fa-brands fa-github"></i> GitHub (Respaldo en Línea)</h4>
+                <span id="gh-sync-badge" class="text-[10px] px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 font-semibold">Listo</span>
+              </div>
+              <input type="text" id="api-gh-user" placeholder="Usuario GitHub (ej: breidyacuna)" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
+              <input type="text" id="api-gh-repo" placeholder="Repositorio (ej: Cooperativas y sanes)" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
+              <input type="text" id="api-gh-path" placeholder="Ruta archivo JSON (ej: data/tuturnoahorra-db.json)" value="data/tuturnoahorra-db.json" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
+              <input type="password" id="api-gh-token" placeholder="GitHub Personal Access Token (ghp_...)" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
+              <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
+                <input type="checkbox" id="api-gh-autosync" class="accent-purple-500 w-3.5 h-3.5" />
+                <span>Auto-respaldar en GitHub al guardar cambios</span>
+              </label>
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" onclick="syncToGitHubNow(true)" class="py-2 px-2.5 rounded-xl bg-purple-500 hover:bg-purple-400 text-slate-950 font-bold text-xs transition flex items-center justify-center gap-1">
+                  <i class="fa-solid fa-cloud-arrow-up"></i> Subir a GitHub
+                </button>
+                <button type="button" onclick="pullFromGitHubNow(true)" class="py-2 px-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-purple-200 font-bold text-xs border border-purple-500/30 transition flex items-center justify-center gap-1">
+                  <i class="fa-solid fa-cloud-arrow-down"></i> Cargar de GitHub
+                </button>
+              </div>
+              <div id="gh-sync-status-line" class="text-[11px] font-mono text-slate-400 pt-1">Estado: Esperando sincronización</div>
             </div>
           </div>
         </div>
@@ -1005,7 +1022,9 @@
         emailjs: { serviceId: '', templateVerifyId: '', templateInvoiceId: '', publicKey: '' },
         github: {
           username: 'breidyacuna',
-          repo: 'Cooperativas y sanes'
+          repo: 'Cooperativas y sanes',
+          filePath: 'data/tuturnoahorra-db.json',
+          autoSync: true
         }
       },
       sanes: [
@@ -1119,7 +1138,9 @@
       return normalizeState(null);
     }
 
-    function saveState() {
+    let githubSyncTimeout = null;
+
+    function saveState(skipGithub = false) {
       try {
         appState = normalizeState(appState);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
@@ -1127,8 +1148,155 @@
           firestoreDb.collection('tuturnoahorra').doc('globalState').set(appState)
             .catch(err => console.warn('Sincronización Firebase pendiente:', err.message));
         }
+        const ghToken = localStorage.getItem('tta_gh_token') || '';
+        if (!skipGithub && ghToken && appState.apis?.github?.autoSync !== false) {
+          clearTimeout(githubSyncTimeout);
+          githubSyncTimeout = setTimeout(() => {
+            syncToGitHubNow(false);
+          }, 1800);
+        }
       } catch (e) {
         console.error('Error guardando estado:', e);
+      }
+    }
+
+    function encodeUtf8Base64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function decodeUtf8Base64(b64) {
+      const bin = atob(b64.replace(/\s/g, ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function getGitHubApiUrl() {
+      const user = (appState.apis?.github?.username || '').trim();
+      const repoRaw = (appState.apis?.github?.repo || '').trim();
+      const repoSlug = repoRaw.replace(/\s+/g, '-');
+      const path = (appState.apis?.github?.filePath || 'data/tuturnoahorra-db.json').replace(/^\/+/, '');
+      const encodedPath = path.split('/').map(encodeURIComponent).join('/');
+      return {
+        user,
+        repoRaw,
+        repoSlug,
+        path,
+        url: `https://api.github.com/repos/${encodeURIComponent(user)}/${encodeURIComponent(repoSlug)}/contents/${encodedPath}`
+      };
+    }
+
+    function setSyncStatusIndicators(statusText, isOk = true) {
+      const badge = document.getElementById('gh-sync-badge');
+      const line = document.getElementById('gh-sync-status-line');
+      if (badge) {
+        badge.textContent = statusText;
+        badge.className = isOk
+          ? 'text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold'
+          : 'text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-semibold';
+      }
+      if (line) {
+        line.innerHTML = `<span class="${isOk ? 'text-emerald-400' : 'text-amber-300'}">${statusText}</span> • ${new Date().toLocaleTimeString()}`;
+      }
+    }
+
+    async function syncToGitHubNow(notify = true) {
+      const token = (localStorage.getItem('tta_gh_token') || '').trim();
+      const { user, repoSlug, path, url } = getGitHubApiUrl();
+      if (!token || !user || !repoSlug) {
+        if (notify) showToast('Configura Usuario, Repositorio y Token de GitHub (ghp_...) primero.', 'error');
+        setSyncStatusIndicators('Falta Token GitHub', false);
+        return false;
+      }
+
+      setSyncStatusIndicators('Sincronizando con GitHub...', true);
+      try {
+        let sha = null;
+        const checkResp = await fetch(url, {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/vnd.github+json'
+          }
+        });
+        if (checkResp.ok) {
+          const existing = await checkResp.json();
+          sha = existing.sha || null;
+        }
+
+        const payloadData = {
+          ...normalizeState(appState),
+          _lastGithubSync: new Date().toISOString()
+        };
+        const contentB64 = encodeUtf8Base64(JSON.stringify(payloadData, null, 2));
+
+        const putBody = {
+          message: `Sync TuTurnoAhorra (${new Date().toLocaleString('es-VE')})`,
+          content: contentB64
+        };
+        if (sha) putBody.sha = sha;
+
+        const putResp = await fetch(url, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(putBody)
+        });
+
+        if (!putResp.ok) {
+          const errData = await putResp.json().catch(() => ({}));
+          throw new Error(errData.message || `HTTP ${putResp.status}`);
+        }
+
+        setSyncStatusIndicators(`Respaldado en GitHub (${path})`, true);
+        if (notify) showToast(`Datos respaldados en GitHub (${repoSlug}/${path})`, 'success');
+        return true;
+      } catch (err) {
+        console.error('Error sincronizando con GitHub:', err);
+        setSyncStatusIndicators(`Error GitHub: ${err.message}`, false);
+        if (notify) showToast(`Error al subir a GitHub: ${err.message}`, 'error');
+        return false;
+      }
+    }
+
+    async function pullFromGitHubNow(notify = true) {
+      const token = (localStorage.getItem('tta_gh_token') || '').trim();
+      const { user, repoSlug, path, url } = getGitHubApiUrl();
+      if (!user || !repoSlug) {
+        if (notify) showToast('Configura el usuario y repositorio de GitHub primero.', 'error');
+        return false;
+      }
+
+      setSyncStatusIndicators('Descargando respaldo de GitHub...', true);
+      try {
+        const headers = { 'Accept': 'application/vnd.github+json' };
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+
+        const resp = await fetch(url, { headers });
+        if (!resp.ok) {
+          const errData = await resp.json().catch(() => ({}));
+          throw new Error(errData.message || `Archivo no encontrado (${resp.status})`);
+        }
+        const fileData = await resp.json();
+        if (!fileData.content) throw new Error('El archivo en GitHub está vacío.');
+
+        const parsed = JSON.parse(decodeUtf8Base64(fileData.content));
+        appState = normalizeState(parsed);
+        saveState(true);
+        refreshAllUI();
+        setSyncStatusIndicators(`Sincronizado desde GitHub (${path})`, true);
+        if (notify) showToast('Datos restaurados desde GitHub correctamente', 'success');
+        return true;
+      } catch (err) {
+        console.warn('Pull GitHub:', err.message);
+        setSyncStatusIndicators(`Sin respaldo remoto aún`, false);
+        if (notify) showToast(`No se pudo cargar desde GitHub: ${err.message}`, 'error');
+        return false;
       }
     }
 
@@ -1461,6 +1629,7 @@
           sentReal = true;
         } catch (err) {
           console.error('Error real enviando verificación EmailJS:', err);
+          showToast(`Aviso EmailJS: ${err?.text || err?.message || 'Verifica Service/Template ID'}`, 'info');
         }
       }
 
@@ -2133,8 +2302,12 @@
       document.getElementById('api-ejs-publickey').value = appState.apis.emailjs.publicKey || '';
       document.getElementById('api-gh-user').value = appState.apis.github.username || '';
       document.getElementById('api-gh-repo').value = appState.apis.github.repo || '';
+      const ghPathEl = document.getElementById('api-gh-path');
+      if (ghPathEl) ghPathEl.value = appState.apis.github.filePath || 'data/tuturnoahorra-db.json';
       const ghTokenEl = document.getElementById('api-gh-token');
-if (ghTokenEl) ghTokenEl.value = localStorage.getItem('tta_gh_token') || '';
+      if (ghTokenEl) ghTokenEl.value = localStorage.getItem('tta_gh_token') || '';
+      const ghAutoEl = document.getElementById('api-gh-autosync');
+      if (ghAutoEl) ghAutoEl.checked = appState.apis.github.autoSync !== false;
     }
 
     async function processReceipt(receiptId, newStatus) {
@@ -2286,7 +2459,9 @@ if (ghTokenEl) ghTokenEl.value = localStorage.getItem('tta_gh_token') || '';
       };
       appState.apis.github = {
         username: document.getElementById('api-gh-user').value.trim(),
-        repo: document.getElementById('api-gh-repo').value.trim()
+        repo: document.getElementById('api-gh-repo').value.trim(),
+        filePath: (document.getElementById('api-gh-path')?.value || 'data/tuturnoahorra-db.json').trim(),
+        autoSync: document.getElementById('api-gh-autosync')?.checked ?? true
       };
       const ghTokenEl = document.getElementById('api-gh-token');
       if (ghTokenEl) {
@@ -2482,11 +2657,17 @@ if (ghTokenEl) ghTokenEl.value = localStorage.getItem('tta_gh_token') || '';
       }
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       try { renderNavbar(); } catch (e) { console.error(e); }
       try { initAnimatedBackgroundCanvas(); } catch (e) { console.error(e); }
       try { initExternalConnections(); } catch (e) { console.error(e); }
       refreshAllUI();
+
+      const hasToken = Boolean((localStorage.getItem('tta_gh_token') || '').trim());
+      setSyncStatusIndicators(hasToken ? 'GitHub Vinculado' : 'Configurar Sync GitHub', hasToken);
+      if (appState.apis?.github?.username && appState.apis?.github?.repo) {
+        await pullFromGitHubNow(false);
+      }
     });
   </script>
 </body>
