@@ -1373,10 +1373,12 @@
       let sentReal = false;
       if (ejs.serviceId && ejs.templateVerifyId && ejs.publicKey && window.emailjs) {
         try {
-          await emailjs.send(
-            ejs.serviceId,
-            ejs.templateVerifyId,
-            {
+          emailjs: {
+          serviceId: 'service_9sg6mkf',
+          templateVerifyId: 'template_bg3kwnb',
+          templateInvoiceId: 'template_zhdkvw4',
+          publicKey: 'UWTgN2hYYcFvt6eSd'
+        },
               email: pendingRegistrationData.email,
               to_email: pendingRegistrationData.email,
               to_name: pendingRegistrationData.name,
