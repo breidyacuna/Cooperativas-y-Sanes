@@ -87,8 +87,8 @@
       "address": "",
       "cedulaImg": "",
       "paymentReceive": {
-        "bank": "",
-        "phone": "",
+        "bank": "Provincial",
+        "phone": "04167172744",
         "cedula": "27888181",
         "account": "",
         "digital": ""
@@ -97,5 +97,5 @@
     }
   ],
   "receipts": [],
-  "_lastGithubSync": "2026-12-06T19:17:48.350Z"
+  "_lastGithubSync": "2026-12-06T19:18:34.283Z"
 }
