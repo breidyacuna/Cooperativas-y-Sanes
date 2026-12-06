@@ -49,16 +49,16 @@
       "uploadPreset": "Vip web"
     },
     "emailjs": {
-      "serviceId": "service_9sg6mkf",
+      "serviceId": "service_a4is1cf",
       "templateVerifyId": "template_bg3kwnb",
       "templateInvoiceId": "template_zhdkvw4",
-      "publicKey": "UWTgN2hYYcFvt6eSd"
+      "publicKey": "eOgLXdK2Egx09OkS6"
     },
     "github": {
       "username": "breidyacuna",
-      "repo": "Cooperativas y sanes",
+      "repo": "Cooperativas-y-Sanes",
       "filePath": "data.json",
-      "autoSync": false
+      "autoSync": true
     }
   },
   "sanes": [
@@ -74,7 +74,28 @@
       "name": "COOPERATIVA DE 50MIL Bs PARA RECIBIR 500MIL Bs"
     }
   ],
-  "users": [],
+  "users": [
+    {
+      "id": "user-1796584666105",
+      "name": "Breidimar",
+      "lastname": "Acuna Castillo",
+      "cedula": "27888181",
+      "phone": "04167172744",
+      "email": "breidimaracunacastillo@gmail.com",
+      "password": "loma123",
+      "kycStatus": "Pendiente",
+      "address": "",
+      "cedulaImg": "",
+      "paymentReceive": {
+        "bank": "",
+        "phone": "",
+        "cedula": "27888181",
+        "account": "",
+        "digital": ""
+      },
+      "enrolledSanes": []
+    }
+  ],
   "receipts": [],
-  "_lastGithubSync": "2026-12-06T18:50:18.012Z"
+  "_lastGithubSync": "2026-12-06T19:17:48.350Z"
 }
