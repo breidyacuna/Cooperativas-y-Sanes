@@ -760,7 +760,7 @@
               </div>
               <input type="text" id="api-gh-user" placeholder="Usuario GitHub (ej: breidyacuna)" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
               <input type="text" id="api-gh-repo" placeholder="Repositorio (ej: Cooperativas y sanes)" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
-              <input type="text" id="api-gh-path" placeholder="Ruta archivo JSON (ej: data/tuturnoahorra-db.json)" value="data/tuturnoahorra-db.json" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
+              <input type="text" id="api-gh-path" placeholder="Ruta archivo JSON (ej: data/tuturnoahorra-db.json)" value="data.json" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
               <input type="password" id="api-gh-token" placeholder="GitHub Personal Access Token (ghp_...)" class="w-full px-3 py-2 rounded-xl glass-input text-xs font-mono" />
               <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
                 <input type="checkbox" id="api-gh-autosync" class="accent-purple-500 w-3.5 h-3.5" />
@@ -1019,11 +1019,16 @@
           appId: '1:750874996595:web:91872a5a48f0ef30a15f06'
         },
         cloudinary: { cloudName: '', uploadPreset: '' },
-        emailjs: { serviceId: '', templateVerifyId: '', templateInvoiceId: '', publicKey: '' },
+        emailjs: {
+          serviceId: 'service_a4is1cf',
+          templateVerifyId: 'template_bg3kwnb',
+          templateInvoiceId: 'template_zhdkvw4',
+          publicKey: 'eOgLXdK2Egx09OkS6'
+        },
         github: {
           username: 'breidyacuna',
           repo: 'Cooperativas y sanes',
-          filePath: 'data/tuturnoahorra-db.json',
+          filePath: 'data.json',
           autoSync: true
         }
       },
@@ -1116,8 +1121,19 @@
         apis: {
           firebase: { ...base.apis.firebase, ...(raw.apis?.firebase || {}) },
           cloudinary: { ...base.apis.cloudinary, ...(raw.apis?.cloudinary || {}) },
-          emailjs: { ...base.apis.emailjs, ...(raw.apis?.emailjs || {}) },
-          github: { ...base.apis.github, ...(raw.apis?.github || {}) }
+          emailjs: {
+            serviceId: ((raw.apis?.emailjs?.serviceId || '').trim() === 'service_9sg6mkf' ? '' : (raw.apis?.emailjs?.serviceId || '').trim()) || base.apis.emailjs.serviceId,
+            templateVerifyId: (raw.apis?.emailjs?.templateVerifyId || '').trim() || base.apis.emailjs.templateVerifyId,
+            templateInvoiceId: (raw.apis?.emailjs?.templateInvoiceId || '').trim() || base.apis.emailjs.templateInvoiceId,
+            publicKey: ((raw.apis?.emailjs?.publicKey || '').trim() === 'UWTgN2hYYcFvt6eSd' ? '' : (raw.apis?.emailjs?.publicKey || '').trim()) || base.apis.emailjs.publicKey
+          },
+          github: {
+            ...base.apis.github,
+            ...(raw.apis?.github || {}),
+            filePath: (!raw.apis?.github?.filePath || raw.apis.github.filePath === 'data/tuturnoahorra-db.json')
+              ? 'data.json'
+              : raw.apis.github.filePath
+          }
         },
         sanes: Array.isArray(raw.sanes) ? raw.sanes : base.sanes,
         users: Array.isArray(raw.users) ? raw.users : base.users,
@@ -1174,11 +1190,32 @@
       return new TextDecoder().decode(bytes);
     }
 
+    function syncGitHubInputsToState() {
+      const uEl = document.getElementById('api-gh-user');
+      const rEl = document.getElementById('api-gh-repo');
+      const pEl = document.getElementById('api-gh-path');
+      const tEl = document.getElementById('api-gh-token');
+      const aEl = document.getElementById('api-gh-autosync');
+      if (uEl && rEl) {
+        appState.apis.github = {
+          username: uEl.value.trim(),
+          repo: rEl.value.trim(),
+          filePath: (pEl?.value || 'data.json').trim() || 'data.json',
+          autoSync: aEl ? aEl.checked : true
+        };
+        if (tEl && tEl.value.trim()) {
+          localStorage.setItem('tta_gh_token', tEl.value.trim());
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      }
+    }
+
     function getGitHubApiUrl() {
+      syncGitHubInputsToState();
       const user = (appState.apis?.github?.username || '').trim();
       const repoRaw = (appState.apis?.github?.repo || '').trim();
       const repoSlug = repoRaw.replace(/\s+/g, '-');
-      const path = (appState.apis?.github?.filePath || 'data/tuturnoahorra-db.json').replace(/^\/+/, '');
+      const path = (appState.apis?.github?.filePath || 'data.json').replace(/^\/+/, '');
       const encodedPath = path.split('/').map(encodeURIComponent).join('/');
       return {
         user,
@@ -1286,7 +1323,12 @@
         if (!fileData.content) throw new Error('El archivo en GitHub está vacío.');
 
         const parsed = JSON.parse(decodeUtf8Base64(fileData.content));
+        const localGh = { ...(appState.apis?.github || {}) };
         appState = normalizeState(parsed);
+        if (localGh.username) appState.apis.github.username = localGh.username;
+        if (localGh.repo) appState.apis.github.repo = localGh.repo;
+        if (localGh.filePath) appState.apis.github.filePath = localGh.filePath;
+        appState.apis.github.autoSync = localGh.autoSync !== false;
         saveState(true);
         refreshAllUI();
         setSyncStatusIndicators(`Sincronizado desde GitHub (${path})`, true);
@@ -1342,10 +1384,17 @@
 
           firestoreUnsubscribe = firestoreDb.collection('tuturnoahorra').doc('globalState').onSnapshot(
             doc => {
-              if (doc.exists) {
+              if (doc.exists && !doc.metadata.hasPendingWrites) {
                 const cloudData = doc.data();
                 if (cloudData && typeof cloudData === 'object') {
-                  appState = normalizeState(cloudData);
+                  // Preserve local GitHub/EmailJS config if cloud has older/empty values
+                  const currentGh = appState.apis?.github || {};
+                  const merged = normalizeState(cloudData);
+                  if (currentGh.username) merged.apis.github.username = currentGh.username;
+                  if (currentGh.repo) merged.apis.github.repo = currentGh.repo;
+                  if (currentGh.filePath) merged.apis.github.filePath = currentGh.filePath;
+                  merged.apis.github.autoSync = currentGh.autoSync !== false;
+                  appState = merged;
                   localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
                   refreshAllUI();
                 }
@@ -1607,43 +1656,56 @@
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando correo...';
 
-     const ejs = appState.apis.emailjs;
+      const ejs = appState.apis.emailjs;
       let sentReal = false;
+      let ejsErrorMsg = '';
       if (ejs.serviceId && ejs.templateVerifyId && ejs.publicKey && window.emailjs) {
         try {
+          emailjs.init({ publicKey: ejs.publicKey });
           await emailjs.send(
             ejs.serviceId,
             ejs.templateVerifyId,
             {
               email: pendingRegistrationData.email,
               to_email: pendingRegistrationData.email,
+              user_email: pendingRegistrationData.email,
+              reply_to: pendingRegistrationData.email,
               to_name: pendingRegistrationData.name,
+              user_name: pendingRegistrationData.name,
+              name: pendingRegistrationData.name,
               verification_code: generatedOTP,
               otp_code: generatedOTP,
+              code: generatedOTP,
+              passcode: generatedOTP,
               app_name: 'TuTurnoAhorra',
               title: 'Tu código de verificación',
               admin_email: appState.config?.adminEmail || ''
             },
-            ejs.publicKey
+            { publicKey: ejs.publicKey }
           );
           sentReal = true;
         } catch (err) {
           console.error('Error real enviando verificación EmailJS:', err);
-          showToast(`Aviso EmailJS: ${err?.text || err?.message || 'Verifica Service/Template ID'}`, 'info');
+          ejsErrorMsg = err?.text || err?.message || JSON.stringify(err);
         }
+      } else {
+        ejsErrorMsg = 'Faltan credenciales de EmailJS o el SDK no cargó.';
       }
 
       btn.disabled = false;
       btn.innerHTML = '<i class="fa-solid fa-envelope-open-text"></i> <span>Enviar Código de Verificación</span>';
 
+      if (!sentReal) {
+        showToast(`Error enviando correo EmailJS: ${ejsErrorMsg}`, 'error');
+        return;
+      }
+
       document.getElementById('form-client-register').classList.add('hidden');
       document.getElementById('form-client-verify-otp').classList.remove('hidden');
       document.getElementById('otp-target-email').textContent = pendingRegistrationData.email;
-      document.getElementById('demo-otp-hint').textContent = sentReal
-        ? 'Revisa tu bandeja de entrada o spam.'
-        : `(Modo Prueba Local - Tu código OTP es: ${generatedOTP})`;
+      document.getElementById('demo-otp-hint').textContent = 'Revisa tu bandeja de entrada o carpeta de spam.';
 
-      showToast('Código de verificación enviado', 'success');
+      showToast('Código de verificación enviado a tu correo', 'success');
     }
 
     async function handleCompleteRegistration(e) {
@@ -2303,7 +2365,7 @@
       document.getElementById('api-gh-user').value = appState.apis.github.username || '';
       document.getElementById('api-gh-repo').value = appState.apis.github.repo || '';
       const ghPathEl = document.getElementById('api-gh-path');
-      if (ghPathEl) ghPathEl.value = appState.apis.github.filePath || 'data/tuturnoahorra-db.json';
+      if (ghPathEl) ghPathEl.value = appState.apis.github.filePath || 'data.json';
       const ghTokenEl = document.getElementById('api-gh-token');
       if (ghTokenEl) ghTokenEl.value = localStorage.getItem('tta_gh_token') || '';
       const ghAutoEl = document.getElementById('api-gh-autosync');
@@ -2321,14 +2383,26 @@
         const ejs = appState.apis.emailjs;
         if (ejs.serviceId && ejs.templateInvoiceId && ejs.publicKey && window.emailjs && receipt.userEmail) {
           try {
-            await emailjs.send(ejs.serviceId, ejs.templateInvoiceId, {
-              to_name: receipt.userName,
-              to_email: receipt.userEmail,
-              san_name: receipt.sanName,
-              amount: `${receipt.currency === 'VES' ? 'Bs.' : '$'} ${receipt.amount}`,
-              reference: receipt.reference,
-              status: 'FACTURA APROBADA'
-            });
+            emailjs.init({ publicKey: ejs.publicKey });
+            await emailjs.send(
+              ejs.serviceId,
+              ejs.templateInvoiceId,
+              {
+                email: receipt.userEmail,
+                to_email: receipt.userEmail,
+                user_email: receipt.userEmail,
+                reply_to: receipt.userEmail,
+                to_name: receipt.userName,
+                user_name: receipt.userName,
+                name: receipt.userName,
+                san_name: receipt.sanName,
+                amount: `${receipt.currency === 'VES' ? 'Bs.' : '$'} ${receipt.amount}`,
+                reference: receipt.reference,
+                status: 'FACTURA APROBADA',
+                app_name: 'TuTurnoAhorra'
+              },
+              { publicKey: ejs.publicKey }
+            );
             showToast(`Pago aprobado y factura enviada a ${receipt.userEmail}`, 'success');
             return;
           } catch (err) {
@@ -2460,16 +2534,21 @@
       appState.apis.github = {
         username: document.getElementById('api-gh-user').value.trim(),
         repo: document.getElementById('api-gh-repo').value.trim(),
-        filePath: (document.getElementById('api-gh-path')?.value || 'data/tuturnoahorra-db.json').trim(),
+        filePath: (document.getElementById('api-gh-path')?.value || 'data.json').trim(),
         autoSync: document.getElementById('api-gh-autosync')?.checked ?? true
       };
       const ghTokenEl = document.getElementById('api-gh-token');
       if (ghTokenEl) {
         localStorage.setItem('tta_gh_token', ghTokenEl.value.trim());
       }
-      saveState();
+      saveState(true);
       initExternalConnections();
-      showToast('Conexiones guardadas y restablecidas', 'success');
+      if (firestoreDb) {
+        firestoreDb.collection('tuturnoahorra').doc('globalState').set(appState).catch(() => {});
+      }
+      const hasToken = Boolean((localStorage.getItem('tta_gh_token') || '').trim());
+      setSyncStatusIndicators(hasToken ? 'GitHub Guardado y Vinculado' : 'Datos GitHub Guardados (Falta Token)', hasToken);
+      showToast('Conexiones y datos de GitHub guardados correctamente', 'success');
     }
 
     // Personalización fondo y fuentes
