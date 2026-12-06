@@ -58,7 +58,7 @@
       "username": "breidyacuna",
       "repo": "Cooperativas-y-Sanes",
       "filePath": "data.json",
-      "autoSync": true
+      "autoSync": false
     }
   },
   "sanes": [
@@ -102,5 +102,5 @@
     }
   ],
   "receipts": [],
-  "_lastGithubSync": "2026-12-06T19:18:55.804Z"
+  "_lastGithubSync": "2026-12-06T20:24:39.040Z"
 }
