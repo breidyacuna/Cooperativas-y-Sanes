@@ -68,7 +68,7 @@
       "frequency": "Quincenal",
       "id": "san-1796415467036",
       "totalSlots": 7,
-      "occupiedSlots": 0,
+      "occupiedSlots": 1,
       "description": "",
       "amountUsd": 0,
       "name": "COOPERATIVA DE 50MIL Bs PARA RECIBIR 500MIL Bs"
@@ -93,9 +93,14 @@
         "account": "",
         "digital": ""
       },
-      "enrolledSanes": []
+      "enrolledSanes": [
+        {
+          "sanId": "san-1796415467036",
+          "turnNumber": 1
+        }
+      ]
     }
   ],
   "receipts": [],
-  "_lastGithubSync": "2026-12-06T19:18:34.283Z"
+  "_lastGithubSync": "2026-12-06T19:18:55.804Z"
 }
