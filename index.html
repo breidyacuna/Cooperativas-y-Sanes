@@ -584,19 +584,30 @@
           <form onsubmit="handleCreateSan(event)" class="space-y-3">
             <div>
               <label class="block text-xs font-semibold text-slate-300 mb-1">Nombre del San</label>
-              <input type="text" id="new-san-name" required placeholder="Ej: San Express Semanal $25" class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm" />
+              <input type="text" id="new-san-name" required placeholder="Ej: San Bolívar 50.000 Bs o San $25" class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Moneda Principal del Operativo</label>
+              <select id="new-san-base-currency" onchange="toggleNewSanCurrencyMode()" class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm font-semibold text-emerald-300">
+                <option value="USD">Operativo en Dólares ($ USD)</option>
+                <option value="VES">Operativo en Bolívares (Bs.)</option>
+              </select>
             </div>
             <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1">Cuota ($ USD) <span class="text-slate-400 font-normal">(Opcional)</span></label>
-                <input type="number" step="0.01" min="0" id="new-san-amount" oninput="syncNewSanAmounts('USD')" placeholder="Ej: 25.00" class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm" />
+              <div id="wrap-new-san-usd" class="p-2.5 rounded-xl bg-slate-900/70 border border-emerald-500/30">
+                <label class="block text-xs font-semibold text-emerald-300 mb-1">Calculadora en $ USD</label>
+                <input type="text" inputmode="decimal" id="new-san-amount" oninput="syncNewSanAmounts('USD')" placeholder="Ej: 25 o 50" class="w-full px-3 py-2 rounded-xl glass-input text-sm font-bold text-white" />
+                <span class="text-[10px] text-slate-400 block mt-1">Llena solo si es en $</span>
               </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1">Cuota (Bs. BCV) <span class="text-slate-400 font-normal">(Opcional)</span></label>
-                <input type="number" step="0.01" min="0" id="new-san-amount-bs" oninput="syncNewSanAmounts('VES')" placeholder="Ej: 1371.25" class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm text-amber-300" />
+              <div id="wrap-new-san-bs" class="p-2.5 rounded-xl bg-slate-900/70 border border-white/10">
+                <label class="block text-xs font-semibold text-amber-300 mb-1">Calculadora en Bs.</label>
+                <input type="text" inputmode="decimal" id="new-san-amount-bs" oninput="syncNewSanAmounts('VES')" placeholder="Ej: 50000 o 50.000" class="w-full px-3 py-2 rounded-xl glass-input text-sm font-bold text-amber-300" />
+                <span class="text-[10px] text-slate-400 block mt-1">Acepta 50000 o 50.000</span>
               </div>
             </div>
-            <p class="text-[11px] text-slate-400 -mt-1">Puedes llenar solo Dólares, solo Bolívares o ambos; el otro se calcula automáticamente a tasa BCV.</p>
+            <p id="new-san-calc-preview" class="text-[11px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-xl px-3 py-2">
+              Llena solo uno de los dos campos; el equivalente BCV se calcula solo.
+            </p>
             <div>
               <label class="block text-xs font-semibold text-slate-300 mb-1">Frecuencia</label>
               <select id="new-san-freq" class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm">
@@ -1829,16 +1840,26 @@
       grid.innerHTML = activeSanes.map(san => {
         const available = Math.max(0, san.totalSlots - san.occupiedSlots);
         const progress = Math.min(100, Math.round((san.occupiedSlots / san.totalSlots) * 100));
-        const totalPotUsd = san.amountUsd * san.totalSlots;
+        const rate = Number(appState.bcvRate) || 54.85;
+        const isBsPrimary = san.baseCurrency === 'VES';
+        const quotaBs = isBsPrimary ? Number(san.amountBs || (san.amountUsd * rate)) : Number(san.amountUsd) * rate;
+        const quotaUsd = isBsPrimary ? (quotaBs / rate) : Number(san.amountUsd);
+        const totalPotUsd = quotaUsd * san.totalSlots;
+        const totalPotBs = quotaBs * san.totalSlots;
         const alreadyEnrolled = currentUser && currentUser.enrolledSanes.some(es => es.sanId === san.id);
 
         return `
           <div class="glass-card rounded-3xl p-6 flex flex-col justify-between border border-white/10 hover:border-emerald-500/40 transition-all group">
             <div class="space-y-4">
               <div class="flex items-start justify-between gap-2">
-                <span class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-bold border border-emerald-500/25">
-                  ${san.frequency}
-                </span>
+                <div class="flex items-center gap-1.5">
+                  <span class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-bold border border-emerald-500/25">
+                    ${san.frequency}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-full ${isBsPrimary ? 'bg-amber-500/15 text-amber-300 border-amber-500/30' : 'bg-sky-500/15 text-sky-300 border-sky-500/30'} text-[11px] font-bold border">
+                    ${isBsPrimary ? 'En Bs.' : 'En $ USD'}
+                  </span>
+                </div>
                 <span class="text-xs text-slate-400">
                   <i class="fa-regular fa-calendar mr-1"></i>Inicio: ${san.startDate}
                 </span>
@@ -1850,18 +1871,33 @@
               </div>
 
               <div class="p-4 rounded-2xl bg-slate-900/80 border border-white/5 space-y-1">
-                <div class="flex items-baseline justify-between">
-                  <span class="text-xs text-slate-400">Cuota:</span>
-                  <span class="text-2xl font-extrabold text-white">$${Number(san.amountUsd).toFixed(2)}</span>
-                </div>
-                <div class="flex items-baseline justify-between">
-                  <span class="text-xs text-slate-400">En Bolívares (BCV):</span>
-                  <span class="text-sm font-bold text-amber-400">Bs. ${formatBs(san.amountUsd)}</span>
-                </div>
-                <div class="pt-2 mt-2 border-t border-white/10 flex items-center justify-between text-xs">
-                  <span class="text-slate-400">Pote a recibir:</span>
-                  <strong class="text-emerald-400">$${totalPotUsd.toFixed(2)} / Bs. ${formatBs(totalPotUsd)}</strong>
-                </div>
+                ${isBsPrimary ? `
+                  <div class="flex items-baseline justify-between">
+                    <span class="text-xs text-slate-400">Cuota fija (Bs.):</span>
+                    <span class="text-2xl font-extrabold text-amber-400">Bs. ${quotaBs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                  </div>
+                  <div class="flex items-baseline justify-between">
+                    <span class="text-xs text-slate-400">Ref. en Dólares (BCV):</span>
+                    <span class="text-sm font-bold text-white">$${quotaUsd.toFixed(2)}</span>
+                  </div>
+                  <div class="pt-2 mt-2 border-t border-white/10 flex items-center justify-between text-xs">
+                    <span class="text-slate-400">Pote a recibir:</span>
+                    <strong class="text-emerald-400">Bs. ${totalPotBs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ($${totalPotUsd.toFixed(2)})</strong>
+                  </div>
+                ` : `
+                  <div class="flex items-baseline justify-between">
+                    <span class="text-xs text-slate-400">Cuota ($ USD):</span>
+                    <span class="text-2xl font-extrabold text-white">$${quotaUsd.toFixed(2)}</span>
+                  </div>
+                  <div class="flex items-baseline justify-between">
+                    <span class="text-xs text-slate-400">En Bolívares (BCV):</span>
+                    <span class="text-sm font-bold text-amber-400">Bs. ${quotaBs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                  </div>
+                  <div class="pt-2 mt-2 border-t border-white/10 flex items-center justify-between text-xs">
+                    <span class="text-slate-400">Pote a recibir:</span>
+                    <strong class="text-emerald-400">$${totalPotUsd.toFixed(2)} / Bs. ${totalPotBs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
+                  </div>
+                `}
               </div>
 
               <div class="space-y-1.5">
@@ -1960,11 +1996,17 @@
         enrolledContainer.innerHTML = currentUser.enrolledSanes.map(es => {
           const san = appState.sanes.find(s => s.id === es.sanId);
           if (!san) return '';
+          const isBs = san.baseCurrency === 'VES';
+          const qBs = isBs ? Number(san.amountBs || (san.amountUsd * appState.bcvRate)) : Number(san.amountUsd) * Number(appState.bcvRate);
+          const qUsd = isBs ? (qBs / Number(appState.bcvRate)) : Number(san.amountUsd);
           return `
             <div class="p-4 rounded-2xl bg-slate-900/80 border border-white/10 flex items-center justify-between gap-3">
               <div>
                 <h4 class="font-bold text-white text-sm">${san.name}</h4>
-                <p class="text-xs text-slate-400">Cuota: <strong class="text-emerald-400">$${san.amountUsd}</strong> (Bs. ${formatBs(san.amountUsd)}) • ${san.frequency}</p>
+                <p class="text-xs text-slate-400">Cuota: ${isBs
+                  ? `<strong class="text-amber-400">Bs. ${qBs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong> ($${qUsd.toFixed(2)})`
+                  : `<strong class="text-emerald-400">$${qUsd.toFixed(2)}</strong> (Bs. ${qBs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })})`
+                } • ${san.frequency}</p>
               </div>
               <div class="text-center px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/30">
                 <span class="block text-[10px] uppercase text-emerald-300">Tu Turno</span>
@@ -1976,7 +2018,11 @@
 
         selectSan.innerHTML = currentUser.enrolledSanes.map(es => {
           const san = appState.sanes.find(s => s.id === es.sanId);
-          return san ? `<option value="${san.id}">${san.name} ($${san.amountUsd} / Bs. ${formatBs(san.amountUsd)})</option>` : '';
+          if (!san) return '';
+          const isBs = san.baseCurrency === 'VES';
+          const qBs = isBs ? Number(san.amountBs || (san.amountUsd * appState.bcvRate)) : Number(san.amountUsd) * Number(appState.bcvRate);
+          const qUsd = isBs ? (qBs / Number(appState.bcvRate)) : Number(san.amountUsd);
+          return `<option value="${san.id}">${san.name} (${isBs ? `Bs. ${qBs.toLocaleString('es-VE', { minimumFractionDigits: 2 })} / $${qUsd.toFixed(2)}` : `$${qUsd.toFixed(2)} / Bs. ${qBs.toLocaleString('es-VE', { minimumFractionDigits: 2 })}`})</option>`;
         }).join('');
       }
 
@@ -2043,9 +2089,13 @@
       const san = appState.sanes.find(s => s.id === sanId);
       const hint = document.getElementById('receipt-calc-hint');
       if (!san || !hint) return;
+      const rate = Number(appState.bcvRate) || 54.85;
+      const isBs = san.baseCurrency === 'VES';
+      const qBs = isBs ? Number(san.amountBs || (san.amountUsd * rate)) : Number(san.amountUsd) * rate;
+      const qUsd = isBs ? (qBs / rate) : Number(san.amountUsd);
       hint.textContent = currency === 'VES'
-        ? `Cuota sugerida: Bs. ${formatBs(san.amountUsd)} (Tasa BCV: ${appState.bcvRate})`
-        : `Cuota sugerida: $${Number(san.amountUsd).toFixed(2)} USD`;
+        ? `Cuota sugerida: Bs. ${qBs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (Tasa BCV: ${rate})`
+        : `Cuota sugerida: $${qUsd.toFixed(2)} USD`;
     }
 
     async function handleUploadReceipt(e) {
@@ -2316,67 +2366,95 @@
       }
 
       const adminSanesList = document.getElementById('admin-sanes-list');
-      adminSanesList.innerHTML = appState.sanes.map(s => `
-        <div class="p-4 rounded-2xl bg-slate-900/85 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h4 class="font-bold text-white text-sm">${s.name}</h4>
-            <p class="text-xs text-slate-400">$${s.amountUsd} (Bs. ${formatBs(s.amountUsd)}) • ${s.frequency} • Cupos: ${s.occupiedSlots}/${s.totalSlots}</p>
-          </div>
-          <button onclick="deleteSan('${s.id}')" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-bold border border-rose-500/30">
-            <i class="fa-solid fa-trash mr-1"></i> Eliminar
+      const currentRate = Number(appState.bcvRate) || 54.85;
+      adminSanesList.innerHTML = `
+        <div class="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
+          <span class="text-xs text-slate-400">Total: <strong class="text-white">${appState.sanes.length}</strong> sanes</span>
+          <button type="button" onclick="focusCreateSanForm()" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs font-bold border border-emerald-500/30 transition">
+            <i class="fa-solid fa-plus mr-1"></i> Agregar San
           </button>
         </div>
-      `).join('');
+      ` + appState.sanes.map(s => {
+        const isBs = s.baseCurrency === 'VES';
+        const displayBs = isBs ? Number(s.amountBs || (s.amountUsd * currentRate)) : Number(s.amountUsd) * currentRate;
+        const displayUsd = isBs ? (displayBs / currentRate) : Number(s.amountUsd);
+        return `
+        <div id="san-card-${s.id}" class="p-4 rounded-2xl bg-slate-900/85 border border-white/10 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h4 class="font-bold text-white text-sm">${s.name}</h4>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isBs ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'}">
+                  ${isBs ? 'Base Bs.' : 'Base $ USD'}
+                </span>
+              </div>
+              <p class="text-xs text-slate-400 mt-0.5">
+                ${isBs
+                  ? `<strong class="text-amber-300">Bs. ${displayBs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong> (Ref. $${displayUsd.toFixed(2)})`
+                  : `<strong class="text-emerald-300">$${displayUsd.toFixed(2)}</strong> (Bs. ${displayBs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })})`
+                } • ${s.frequency} • Cupos: ${s.occupiedSlots}/${s.totalSlots} • Inicio: ${s.startDate || '-'}
+              </p>
+              ${s.description ? `<p class="text-[11px] text-slate-500 mt-0.5">${s.description}</p>` : ''}
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="toggleEditSan('${s.id}')" class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 text-xs font-bold border border-sky-500/30 transition">
+                <i class="fa-solid fa-pen mr-1"></i> Editar
+              </button>
+              <button type="button" onclick="deleteSan('${s.id}')" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-bold border border-rose-500/30 transition">
+                <i class="fa-solid fa-trash mr-1"></i> Eliminar
+              </button>
+            </div>
+          </div>
+
+          <div id="san-edit-box-${s.id}" class="hidden pt-3 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input type="text" id="edit-san-name-${s.id}" value="${(s.name || '').replace(/"/g, '&quot;')}" placeholder="Nombre del San" class="px-3 py-2 rounded-xl glass-input text-xs" />
+            <select id="edit-san-base-${s.id}" onchange="syncEditSanAmounts('${s.id}', 'MODE')" class="px-3 py-2 rounded-xl glass-input text-xs font-semibold text-emerald-300">
+              <option value="USD" ${!isBs ? 'selected' : ''}>Operativo en Dólares ($ USD)</option>
+              <option value="VES" ${isBs ? 'selected' : ''}>Operativo en Bolívares (Bs.)</option>
+            </select>
+            <div>
+              <label class="block text-[10px] text-emerald-300 mb-1">Calculadora $ USD (Opcional)</label>
+              <input type="text" inputmode="decimal" id="edit-san-usd-${s.id}" value="${displayUsd.toFixed(2)}" oninput="syncEditSanAmounts('${s.id}', 'USD')" placeholder="Cuota ($ USD)" class="w-full px-3 py-2 rounded-xl glass-input text-xs" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-amber-300 mb-1">Calculadora Bs. (Opcional - Ej: 50000)</label>
+              <input type="text" inputmode="decimal" id="edit-san-bs-${s.id}" value="${displayBs.toFixed(2)}" oninput="syncEditSanAmounts('${s.id}', 'VES')" placeholder="Cuota (Bs.)" class="w-full px-3 py-2 rounded-xl glass-input text-xs text-amber-300" />
+            </div>
+            <select id="edit-san-freq-${s.id}" class="px-3 py-2 rounded-xl glass-input text-xs">
+              <option value="Semanal" ${s.frequency === 'Semanal' ? 'selected' : ''}>Semanal</option>
+              <option value="Quincenal" ${s.frequency === 'Quincenal' ? 'selected' : ''}>Quincenal</option>
+              <option value="Mensual" ${s.frequency === 'Mensual' ? 'selected' : ''}>Mensual</option>
+            </select>
+            <input type="number" min="1" max="100" id="edit-san-slots-${s.id}" value="${s.totalSlots}" placeholder="Cupos totales" class="px-3 py-2 rounded-xl glass-input text-xs" />
+            <input type="date" id="edit-san-date-${s.id}" value="${s.startDate || ''}" class="px-3 py-2 rounded-xl glass-input text-xs" />
+            <input type="text" id="edit-san-desc-${s.id}" value="${(s.description || '').replace(/"/g, '&quot;')}" placeholder="Descripción" class="px-3 py-2 rounded-xl glass-input text-xs" />
+            <div class="sm:col-span-2 flex justify-end gap-2 pt-1">
+              <button type="button" onclick="toggleEditSan('${s.id}')" class="px-3 py-1.5 rounded-xl bg-white/10 text-slate-300 text-xs font-semibold">Cancelar</button>
+              <button type="button" onclick="saveEditedSan('${s.id}')" class="px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold">Guardar Cambios</button>
+            </div>
+          </div>
+        </div>
+      `;
+      }).join('');
 
       document.getElementById('cfg-whatsapp').value = appState.config.whatsapp;
       document.getElementById('cfg-admin-email').value = appState.config.adminEmail;
       document.getElementById('cfg-admin-pass').value = appState.config.adminPassword;
       document.getElementById('cfg-terms-editor').value = appState.termsText || DEFAULT_TERMS;
 
-      const adminSanesList = document.getElementById('admin-sanes-list');
-adminSanesList.innerHTML = `
-  <div class="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
-    <span class="text-xs text-slate-400">Total: <strong class="text-white">${appState.sanes.length}</strong> sanes</span>
-    <button type="button" onclick="focusCreateSanForm()" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs font-bold border border-emerald-500/30 transition">
-      <i class="fa-solid fa-plus mr-1"></i> Agregar San
-    </button>
-  </div>
-` + appState.sanes.map(s => `
-  <div id="san-card-${s.id}" class="p-4 rounded-2xl bg-slate-900/85 border border-white/10 space-y-3">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div>
-        <h4 class="font-bold text-white text-sm">${s.name}</h4>
-        <p class="text-xs text-slate-400">$${Number(s.amountUsd).toFixed(2)} (Bs. ${formatBs(s.amountUsd)}) • ${s.frequency} • Cupos: ${s.occupiedSlots}/${s.totalSlots} • Inicio: ${s.startDate || '-'}</p>
-        ${s.description ? `<p class="text-[11px] text-slate-500 mt-0.5">${s.description}</p>` : ''}
-      </div>
-      <div class="flex items-center gap-2">
-        <button type="button" onclick="toggleEditSan('${s.id}')" class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 text-xs font-bold border border-sky-500/30 transition">
-          <i class="fa-solid fa-pen mr-1"></i> Editar
-        </button>
-        <button type="button" onclick="deleteSan('${s.id}')" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-bold border border-rose-500/30 transition">
-          <i class="fa-solid fa-trash mr-1"></i> Eliminar
-        </button>
-      </div>
-    </div>
-
-    <div id="san-edit-box-${s.id}" class="hidden pt-3 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-      <input type="text" id="edit-san-name-${s.id}" value="${(s.name || '').replace(/"/g, '&quot;')}" placeholder="Nombre del San" class="px-3 py-2 rounded-xl glass-input text-xs" />
-      <input type="number" step="0.01" min="0" id="edit-san-usd-${s.id}" value="${s.amountUsd}" placeholder="Cuota ($ USD)" class="px-3 py-2 rounded-xl glass-input text-xs" />
-      <select id="edit-san-freq-${s.id}" class="px-3 py-2 rounded-xl glass-input text-xs">
-        <option value="Semanal" ${s.frequency === 'Semanal' ? 'selected' : ''}>Semanal</option>
-        <option value="Quincenal" ${s.frequency === 'Quincenal' ? 'selected' : ''}>Quincenal</option>
-        <option value="Mensual" ${s.frequency === 'Mensual' ? 'selected' : ''}>Mensual</option>
-      </select>
-      <input type="number" min="1" max="100" id="edit-san-slots-${s.id}" value="${s.totalSlots}" placeholder="Cupos totales" class="px-3 py-2 rounded-xl glass-input text-xs" />
-      <input type="date" id="edit-san-date-${s.id}" value="${s.startDate || ''}" class="px-3 py-2 rounded-xl glass-input text-xs" />
-      <input type="text" id="edit-san-desc-${s.id}" value="${(s.description || '').replace(/"/g, '&quot;')}" placeholder="Descripción" class="px-3 py-2 rounded-xl glass-input text-xs" />
-      <div class="sm:col-span-2 flex justify-end gap-2 pt-1">
-        <button type="button" onclick="toggleEditSan('${s.id}')" class="px-3 py-1.5 rounded-xl bg-white/10 text-slate-300 text-xs font-semibold">Cancelar</button>
-        <button type="button" onclick="saveEditedSan('${s.id}')" class="px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold">Guardar Cambios</button>
-      </div>
-    </div>
-  </div>
-`).join('');
+      const adminAccList = document.getElementById('admin-company-accounts-list');
+      adminAccList.innerHTML = appState.config.companyAccounts.map(acc => `
+        <div class="p-3 rounded-xl bg-slate-900/90 border border-white/10 flex items-center justify-between gap-2">
+          <div class="text-xs">
+            <strong class="text-emerald-400 block">${acc.title}</strong>
+            <span class="text-slate-400 block">${acc.holder}</span>
+            <span class="font-mono text-slate-200">${acc.details}</span>
+          </div>
+          <button onclick="deleteCompanyAccount('${acc.id}')" class="text-rose-400 hover:text-rose-300 p-2" title="Quitar cuenta">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </div>
+      `).join('');
 
       document.getElementById('design-bg-mode').value = appState.config.bgMode;
       document.getElementById('design-gif-url').value = appState.config.bgGifUrl;
@@ -2455,41 +2533,99 @@ adminSanesList.innerHTML = `
       showToast(`KYC de ${user.name}: ${user.kycStatus}`, 'success');
     }
 
+    function parseCleanAmount(rawVal) {
+      if (rawVal === null || rawVal === undefined) return NaN;
+      let str = String(rawVal).trim();
+      if (!str) return NaN;
+      // Handle Venezuelan thousands format like 50.000 or 1.250.000,50
+      if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(str)) {
+        str = str.replace(/\./g, '').replace(',', '.');
+      } else {
+        str = str.replace(/,/g, '.');
+      }
+      return parseFloat(str);
+    }
+
+    function toggleNewSanCurrencyMode() {
+      const mode = document.getElementById('new-san-base-currency')?.value || 'USD';
+      const wrapUsd = document.getElementById('wrap-new-san-usd');
+      const wrapBs = document.getElementById('wrap-new-san-bs');
+      if (wrapUsd && wrapBs) {
+        wrapUsd.className = mode === 'USD'
+          ? 'p-2.5 rounded-xl bg-slate-900/70 border border-emerald-500/40'
+          : 'p-2.5 rounded-xl bg-slate-900/70 border border-white/10';
+        wrapBs.className = mode === 'VES'
+          ? 'p-2.5 rounded-xl bg-slate-900/70 border border-amber-500/40'
+          : 'p-2.5 rounded-xl bg-slate-900/70 border border-white/10';
+      }
+    }
+
     function syncNewSanAmounts(source) {
       const rate = Number(appState.bcvRate) || 54.85;
       const usdEl = document.getElementById('new-san-amount');
       const bsEl = document.getElementById('new-san-amount-bs');
+      const modeEl = document.getElementById('new-san-base-currency');
+      const previewEl = document.getElementById('new-san-calc-preview');
       if (!usdEl || !bsEl) return;
 
       if (source === 'USD') {
-        const usd = parseFloat(usdEl.value);
-        bsEl.value = (!isNaN(usd) && usd > 0) ? (usd * rate).toFixed(2) : '';
+        if (modeEl) modeEl.value = 'USD';
+        toggleNewSanCurrencyMode();
+        const usd = parseCleanAmount(usdEl.value);
+        if (!isNaN(usd) && usd > 0) {
+          const calcBs = usd * rate;
+          bsEl.value = calcBs.toFixed(2);
+          if (previewEl) previewEl.innerHTML = `Operativo en <strong>$ USD</strong>: <strong>$${usd.toFixed(2)}</strong> = <strong>Bs. ${calcBs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong> (Tasa BCV: ${rate.toFixed(2)})`;
+        } else {
+          bsEl.value = '';
+          if (previewEl) previewEl.textContent = 'Llena solo uno de los dos campos; el equivalente BCV se calcula solo.';
+        }
       } else {
-        const bs = parseFloat(bsEl.value);
-        usdEl.value = (!isNaN(bs) && bs > 0) ? (bs / rate).toFixed(2) : '';
+        if (modeEl) modeEl.value = 'VES';
+        toggleNewSanCurrencyMode();
+        const bs = parseCleanAmount(bsEl.value);
+        if (!isNaN(bs) && bs > 0) {
+          const calcUsd = bs / rate;
+          usdEl.value = calcUsd.toFixed(2);
+          if (previewEl) previewEl.innerHTML = `Operativo en <strong>Bolívares (Bs.)</strong>: <strong>Bs. ${bs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong> = <strong>$${calcUsd.toFixed(2)} USD</strong> (Tasa BCV: ${rate.toFixed(2)})`;
+        } else {
+          usdEl.value = '';
+          if (previewEl) previewEl.textContent = 'Llena solo uno de los dos campos; el equivalente BCV se calcula solo.';
+        }
       }
     }
 
     function handleCreateSan(e) {
       e.preventDefault();
       const rate = Number(appState.bcvRate) || 54.85;
-      const rawUsd = parseFloat(document.getElementById('new-san-amount').value);
-      const rawBs = parseFloat(document.getElementById('new-san-amount-bs').value);
+      const baseCurrency = document.getElementById('new-san-base-currency')?.value || 'USD';
+      const rawUsd = parseCleanAmount(document.getElementById('new-san-amount').value);
+      const rawBs = parseCleanAmount(document.getElementById('new-san-amount-bs').value);
 
       const hasUsd = !isNaN(rawUsd) && rawUsd > 0;
       const hasBs = !isNaN(rawBs) && rawBs > 0;
 
       if (!hasUsd && !hasBs) {
-        showToast('Ingresa el monto de la cuota en Dólares ($) o en Bolívares (Bs.).', 'error');
+        showToast('Ingresa el monto en la calculadora de Dólares ($) o en la de Bolívares (Bs.).', 'error');
         return;
       }
 
-      const finalUsd = hasUsd ? Number(rawUsd.toFixed(2)) : Number((rawBs / rate).toFixed(2));
-      const finalBs = hasBs ? Number(rawBs.toFixed(2)) : Number((finalUsd * rate).toFixed(2));
+      let finalUsd, finalBs;
+      if (baseCurrency === 'VES' && hasBs) {
+        finalBs = Number(rawBs.toFixed(2));
+        finalUsd = Number((finalBs / rate).toFixed(2));
+      } else if (hasUsd) {
+        finalUsd = Number(rawUsd.toFixed(2));
+        finalBs = Number((finalUsd * rate).toFixed(2));
+      } else {
+        finalBs = Number(rawBs.toFixed(2));
+        finalUsd = Number((finalBs / rate).toFixed(2));
+      }
 
       const newSan = {
         id: 'san-' + Date.now(),
         name: document.getElementById('new-san-name').value.trim(),
+        baseCurrency: baseCurrency,
         amountUsd: finalUsd,
         amountBs: finalBs,
         frequency: document.getElementById('new-san-freq').value,
@@ -2502,8 +2638,16 @@ adminSanesList.innerHTML = `
       appState.sanes.push(newSan);
       saveState();
       e.target.reset();
+      toggleNewSanCurrencyMode();
+      const previewEl = document.getElementById('new-san-calc-preview');
+      if (previewEl) previewEl.textContent = 'Llena solo uno de los dos campos; el equivalente BCV se calcula solo.';
       refreshAllUI();
-      showToast(`San "${newSan.name}" publicado ($${finalUsd.toFixed(2)} / Bs. ${finalBs.toFixed(2)})`, 'success');
+      showToast(
+        baseCurrency === 'VES'
+          ? `San "${newSan.name}" publicado en Bs. ${finalBs.toLocaleString('es-VE', { minimumFractionDigits: 2 })} ($${finalUsd.toFixed(2)})`
+          : `San "${newSan.name}" publicado en $${finalUsd.toFixed(2)} (Bs. ${finalBs.toLocaleString('es-VE', { minimumFractionDigits: 2 })})`,
+        'success'
+      );
     }
 
     function deleteSan(sanId) {
@@ -2514,46 +2658,84 @@ adminSanesList.innerHTML = `
     }
 
     function focusCreateSanForm() {
-  const nameInput = document.getElementById('new-san-name');
-  if (nameInput) {
-    nameInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    nameInput.focus();
-  }
-}
+      const nameInput = document.getElementById('new-san-name');
+      if (nameInput) {
+        nameInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        nameInput.focus();
+      }
+    }
 
-function toggleEditSan(sanId) {
-  const box = document.getElementById(`san-edit-box-${sanId}`);
-  if (box) box.classList.toggle('hidden');
-}
+    function toggleEditSan(sanId) {
+      const box = document.getElementById(`san-edit-box-${sanId}`);
+      if (box) box.classList.toggle('hidden');
+    }
 
-function saveEditedSan(sanId) {
-  const san = appState.sanes.find(s => s.id === sanId);
-  if (!san) return;
+    function syncEditSanAmounts(sanId, source) {
+      const rate = Number(appState.bcvRate) || 54.85;
+      const usdEl = document.getElementById(`edit-san-usd-${sanId}`);
+      const bsEl = document.getElementById(`edit-san-bs-${sanId}`);
+      const baseEl = document.getElementById(`edit-san-base-${sanId}`);
+      if (!usdEl || !bsEl) return;
 
-  const newName = (document.getElementById(`edit-san-name-${sanId}`)?.value || '').trim();
-  const newUsd = parseFloat(document.getElementById(`edit-san-usd-${sanId}`)?.value);
-  const newFreq = document.getElementById(`edit-san-freq-${sanId}`)?.value || san.frequency;
-  const newSlots = parseInt(document.getElementById(`edit-san-slots-${sanId}`)?.value, 10);
-  const newDate = document.getElementById(`edit-san-date-${sanId}`)?.value || san.startDate;
-  const newDesc = (document.getElementById(`edit-san-desc-${sanId}`)?.value || '').trim();
+      if (source === 'USD') {
+        if (baseEl) baseEl.value = 'USD';
+        const usd = parseCleanAmount(usdEl.value);
+        bsEl.value = (!isNaN(usd) && usd > 0) ? (usd * rate).toFixed(2) : '';
+      } else if (source === 'VES') {
+        if (baseEl) baseEl.value = 'VES';
+        const bs = parseCleanAmount(bsEl.value);
+        usdEl.value = (!isNaN(bs) && bs > 0) ? (bs / rate).toFixed(2) : '';
+      }
+    }
 
-  if (!newName || isNaN(newUsd) || newUsd <= 0 || isNaN(newSlots) || newSlots < 1) {
-    showToast('Verifica nombre, cuota mayor a 0 y cupos válidos.', 'error');
-    return;
-  }
+    function saveEditedSan(sanId) {
+      const san = appState.sanes.find(s => s.id === sanId);
+      if (!san) return;
 
-  san.name = newName;
-  san.amountUsd = Number(newUsd.toFixed(2));
-  san.amountBs = Number((san.amountUsd * (Number(appState.bcvRate) || 54.85)).toFixed(2));
-  san.frequency = newFreq;
-  san.totalSlots = Math.max(newSlots, san.occupiedSlots || 0);
-  san.startDate = newDate;
-  san.description = newDesc;
+      const rate = Number(appState.bcvRate) || 54.85;
+      const newName = (document.getElementById(`edit-san-name-${sanId}`)?.value || '').trim();
+      const newBase = document.getElementById(`edit-san-base-${sanId}`)?.value || 'USD';
+      const rawUsd = parseCleanAmount(document.getElementById(`edit-san-usd-${sanId}`)?.value);
+      const rawBs = parseCleanAmount(document.getElementById(`edit-san-bs-${sanId}`)?.value);
+      const newFreq = document.getElementById(`edit-san-freq-${sanId}`)?.value || san.frequency;
+      const newSlots = parseInt(document.getElementById(`edit-san-slots-${sanId}`)?.value, 10);
+      const newDate = document.getElementById(`edit-san-date-${sanId}`)?.value || san.startDate;
+      const newDesc = (document.getElementById(`edit-san-desc-${sanId}`)?.value || '').trim();
 
-  saveState();
-  refreshAllUI();
-  showToast(`San "${san.name}" actualizado correctamente`, 'success');
-}
+      const hasUsd = !isNaN(rawUsd) && rawUsd > 0;
+      const hasBs = !isNaN(rawBs) && rawBs > 0;
+
+      if (!newName || (!hasUsd && !hasBs) || isNaN(newSlots) || newSlots < 1) {
+        showToast('Verifica nombre, monto en $ o Bs. mayor a 0 y cupos válidos.', 'error');
+        return;
+      }
+
+      let finalUsd, finalBs;
+      if (newBase === 'VES' && hasBs) {
+        finalBs = Number(rawBs.toFixed(2));
+        finalUsd = Number((finalBs / rate).toFixed(2));
+      } else if (hasUsd) {
+        finalUsd = Number(rawUsd.toFixed(2));
+        finalBs = Number((finalUsd * rate).toFixed(2));
+      } else {
+        finalBs = Number(rawBs.toFixed(2));
+        finalUsd = Number((finalBs / rate).toFixed(2));
+      }
+
+      san.name = newName;
+      san.baseCurrency = newBase;
+      san.amountUsd = finalUsd;
+      san.amountBs = finalBs;
+      san.frequency = newFreq;
+      san.totalSlots = Math.max(newSlots, san.occupiedSlots || 0);
+      san.startDate = newDate;
+      san.description = newDesc;
+
+      saveState();
+      refreshAllUI();
+      showToast(`San "${san.name}" actualizado correctamente`, 'success');
+    }
+
     function handleSaveGeneralConfig(e) {
       e.preventDefault();
       appState.config.whatsapp = document.getElementById('cfg-whatsapp').value.replace(/\D/g, '');
