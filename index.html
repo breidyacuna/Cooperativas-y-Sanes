@@ -483,6 +483,19 @@
         </div>
       </div>
 
+      <div id="client-verification-alert" class="p-4 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <i class="fa-solid fa-triangle-exclamation text-amber-400 text-lg mt-0.5"></i>
+          <div class="text-xs text-amber-100">
+            <strong class="text-amber-300 block text-sm">Verificación de Cuenta Requerida</strong>
+            Completa aquí en tu panel privado la verificación de tu correo electrónico, tus datos laborales/domicilio, tus documentos (Cédula y RIF) y la aceptación de Términos para que la Administración pueda asignarte cupo.
+          </div>
+        </div>
+        <button onclick="setClientTab('kyc')" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs whitespace-nowrap transition">
+          Completar Verificación
+        </button>
+      </div>
+
       <div class="flex overflow-x-auto gap-2 pb-2">
         <button onclick="setClientTab('sanes')" id="ctab-btn-sanes" class="client-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-emerald-500 text-slate-950 transition">
           <i class="fa-solid fa-layer-group mr-1.5"></i> Mis Sanes y Turnos
@@ -494,7 +507,7 @@
           <i class="fa-solid fa-wallet mr-1.5"></i> Mis Datos para Cobrar
         </button>
         <button onclick="setClientTab('kyc')" id="ctab-btn-kyc" class="client-tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap glass-card text-slate-300 hover:text-white transition">
-          <i class="fa-solid fa-id-card mr-1.5"></i> Mi Expediente y RIF
+          <i class="fa-solid fa-id-card mr-1.5"></i> Verificación y Expediente
         </button>
       </div>
 
@@ -630,19 +643,43 @@
         </div>
       </div>
 
-      <div id="client-tab-kyc" class="hidden max-w-2xl mx-auto">
+      <div id="client-tab-kyc" class="hidden max-w-2xl mx-auto space-y-6">
+        <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-4 border border-sky-500/25">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-lg font-bold text-white"><i class="fa-solid fa-envelope-circle-check text-sky-400 mr-2"></i>1. Verificación de Correo Electrónico</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Valida tu dirección <strong id="kyc-user-email-label" class="text-slate-200"></strong> con un código de seguridad.</p>
+            </div>
+            <span id="email-verified-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300">No verificado</span>
+          </div>
+
+          <div id="email-verification-controls" class="space-y-3">
+            <button type="button" id="btn-panel-send-otp" onclick="handlePanelSendEmailOTP()" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm transition flex items-center gap-2">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span>Enviar Código de Verificación a Mi Correo</span>
+            </button>
+
+            <form id="form-panel-verify-otp" onsubmit="handlePanelVerifyEmailOTP(event)" class="hidden flex flex-col sm:flex-row gap-2.5 pt-1">
+              <input type="text" id="panel-otp-input" required maxlength="6" placeholder="Código de 6 dígitos" class="flex-1 px-3.5 py-2.5 rounded-xl glass-input text-center font-mono tracking-widest text-sm" />
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition">
+                Confirmar Código
+              </button>
+            </form>
+          </div>
+        </div>
+
         <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-5">
           <div class="flex items-center justify-between">
             <div>
-              <h3 class="text-xl font-bold text-white"><i class="fa-solid fa-user-shield text-emerald-400 mr-2"></i>Expediente KYC, Trabajo y RIF</h3>
-              <p class="text-xs text-slate-400 mt-1">Mantén actualizada tu dirección de habitación, lugar de trabajo y documentos de respaldo.</p>
+              <h3 class="text-xl font-bold text-white"><i class="fa-solid fa-user-shield text-emerald-400 mr-2"></i>2. Expediente KYC, Trabajo, RIF y Términos</h3>
+              <p class="text-xs text-slate-400 mt-1">Mantén actualizada tu dirección de habitación, lugar de trabajo, documentos de respaldo y acepta los Términos.</p>
             </div>
             <span id="kyc-form-status-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300">Pendiente</span>
           </div>
 
           <form onsubmit="handleSaveClientKYC(event)" class="space-y-4">
             <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Ocupación / Actividad Actual</label>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Ocupación / Actividad Actual *</label>
               <select id="kyc-occupation" required class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm">
                 <option value="Comerciante">Comerciante / Independiente</option>
                 <option value="Empleado Público">Empleado Público</option>
@@ -652,18 +689,18 @@
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Dirección Exacta de Habitación</label>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Dirección Exacta de Habitación *</label>
               <textarea id="kyc-address" rows="2" required placeholder="Estado, Municipio, Parroquia, Sector, Calle, Casa/Apto, Punto de referencia..." class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm"></textarea>
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Dirección Exacta de Trabajo o Institución de Estudio</label>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Dirección Exacta de Trabajo o Institución de Estudio *</label>
               <textarea id="kyc-work-address" rows="2" required placeholder="Nombre del comercio, institución o empresa, calle, local/oficina y punto de referencia..." class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm"></textarea>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1">Foto de Cédula de Identidad</label>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Foto de Cédula de Identidad *</label>
                 <div class="border-2 border-dashed border-slate-600 hover:border-emerald-400 rounded-2xl p-3 text-center transition cursor-pointer relative">
                   <input type="file" id="kyc-cedula-file" accept="image/*" onchange="previewImageFile(event, 'kyc-cedula-preview')" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
                   <i class="fa-solid fa-id-card text-2xl text-emerald-400 mb-1"></i>
@@ -673,7 +710,7 @@
               </div>
 
               <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1">Comprobante RIF / Constancia Dirección</label>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Comprobante RIF / Constancia Dirección *</label>
                 <div class="border-2 border-dashed border-slate-600 hover:border-amber-400 rounded-2xl p-3 text-center transition cursor-pointer relative">
                   <input type="file" id="kyc-rif-file" accept="image/*" onchange="previewImageFile(event, 'kyc-rif-preview')" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
                   <i class="fa-solid fa-file-invoice text-2xl text-amber-400 mb-1"></i>
@@ -683,8 +720,24 @@
               </div>
             </div>
 
+            <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-200">
+              <i class="fa-solid fa-shield-halved mr-1"></i>
+              <strong>Política de Turnos:</strong> Los usuarios nuevos optan únicamente del <strong>turno #4 en adelante</strong> mientras la Administración evalúa su historial de pagos.
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-700/80 flex items-start gap-2.5 text-xs text-slate-300">
+              <input type="checkbox" id="reg-accept-terms" required onclick="verifyTermsWereRead(event)" class="mt-0.5 w-4 h-4 accent-emerald-500 rounded cursor-pointer" />
+              <label for="reg-accept-terms" class="leading-snug">
+                He leído obligatoriamente y acepto los
+                <button type="button" onclick="openTermsSection()" class="text-emerald-400 underline hover:text-emerald-300 font-bold">
+                  Términos y Condiciones
+                </button>
+                (2,5% administrativo, cortes 15 y 30 y respaldo legal antifraude).
+              </label>
+            </div>
+
             <button type="submit" id="btn-save-kyc" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
-              <i class="fa-solid fa-check-double mr-1.5"></i> Actualizar Expediente Completo
+              <i class="fa-solid fa-check-double mr-1.5"></i> Enviar Verificación Completa a Administración
             </button>
           </form>
         </div>
@@ -1152,7 +1205,7 @@
         </p>
       </form>
 
-      <form id="form-client-register" onsubmit="handleSendRegistrationOTP(event)" class="hidden space-y-3">
+      <form id="form-client-register" onsubmit="handleDirectRegistration(event)" class="hidden space-y-3.5">
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1">Nombre *</label>
@@ -1173,80 +1226,23 @@
             <input type="tel" id="reg-phone" required placeholder="0414-1234567" class="w-full px-3 py-2 rounded-xl glass-input text-sm" />
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Correo Electrónico *</label>
-            <input type="email" id="reg-email" required placeholder="tucorreo@gmail.com" class="w-full px-3 py-2 rounded-xl glass-input text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Ocupación Actual *</label>
-            <select id="reg-occupation" required class="w-full px-3 py-2 rounded-xl glass-input text-sm">
-              <option value="">Selecciona...</option>
-              <option value="Comerciante">Comerciante / Independiente</option>
-              <option value="Empleado Público">Empleado Público</option>
-              <option value="Empleado Privado">Empleado Privado</option>
-              <option value="Estudiante">Estudiante</option>
-            </select>
-          </div>
-        </div>
-
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Dirección Exacta de Habitación *</label>
-          <input type="text" id="reg-address" required placeholder="Estado, Municipio, Sector, Calle, Casa/Apto..." class="w-full px-3 py-2 rounded-xl glass-input text-xs sm:text-sm" />
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Correo Electrónico *</label>
+          <input type="email" id="reg-email" required placeholder="tucorreo@gmail.com" class="w-full px-3 py-2 rounded-xl glass-input text-sm" />
         </div>
-
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Dirección Exacta de Trabajo o Estudio *</label>
-          <input type="text" id="reg-work-address" required placeholder="Nombre del comercio/empresa/institución, calle, local y referencia..." class="w-full px-3 py-2 rounded-xl glass-input text-xs sm:text-sm" />
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Crea tu Clave de Ingreso *</label>
+          <input type="password" id="reg-new-password" required minlength="4" placeholder="Mínimo 4 caracteres" class="w-full px-3 py-2 rounded-xl glass-input text-sm" />
         </div>
 
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Comprobante de RIF o Documento que Confirme Dirección / Actividad *</label>
-          <div class="border-2 border-dashed border-slate-600 hover:border-amber-400 rounded-2xl p-3 text-center transition cursor-pointer relative">
-            <input type="file" id="reg-rif-file" accept="image/*" required onchange="previewImageFile(event, 'reg-rif-preview')" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
-            <i class="fa-solid fa-file-shield text-xl text-amber-400 mb-1"></i>
-            <p class="text-[11px] text-slate-300">Toca para subir foto legible de tu RIF, constancia laboral/estudio o recibo</p>
-            <img id="reg-rif-preview" class="hidden max-h-28 mx-auto mt-2 rounded-xl border border-white/10" alt="Vista previa RIF" />
-          </div>
-        </div>
-
-        <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-200">
+        <div class="p-3 rounded-xl bg-sky-500/10 border border-sky-500/30 text-[11px] text-sky-200">
           <i class="fa-solid fa-shield-halved mr-1"></i>
-          <strong>Política de Turnos:</strong> Los usuarios nuevos optan únicamente del <strong>turno #4 en adelante</strong> mientras la Administración evalúa su historial de pagos.
+          Una vez dentro de tu <strong>Panel Privado</strong> completarás la verificación de tu correo, tus recaudos (RIF, ocupación, dirección de habitación y trabajo) y la lectura de Términos y Condiciones.
         </div>
 
-        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-700/80 flex items-start gap-2.5 text-xs text-slate-300">
-          <input type="checkbox" id="reg-accept-terms" required onclick="verifyTermsWereRead(event)" class="mt-0.5 w-4 h-4 accent-emerald-500 rounded cursor-pointer" />
-          <label for="reg-accept-terms" class="leading-snug">
-            He leído obligatoriamente y acepto los
-            <button type="button" onclick="openTermsSection()" class="text-emerald-400 underline hover:text-emerald-300 font-bold">
-              Términos y Condiciones
-            </button>
-            (2,5% administrativo, cortes 15 y 30 y respaldo legal antifraude).
-          </label>
-        </div>
-
-        <button type="submit" id="btn-send-otp" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition flex items-center justify-center gap-2">
-          <i class="fa-solid fa-envelope-open-text"></i>
-          <span>Enviar Código de Verificación</span>
-        </button>
-      </form>
-
-      <form id="form-client-verify-otp" onsubmit="handleCompleteRegistration(event)" class="hidden space-y-4">
-        <div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xs text-emerald-200">
-          Hemos enviado un código de autenticación vía <strong>EmailJS</strong> a <strong id="otp-target-email"></strong>.
-          <span id="demo-otp-hint" class="block mt-1 text-amber-300 font-mono"></span>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Código de Verificación (6 dígitos)</label>
-          <input type="text" id="reg-otp-code" required maxlength="6" placeholder="123456" class="w-full px-3.5 py-2.5 rounded-xl glass-input text-center text-lg font-mono tracking-widest" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Crea tu Clave de Ingreso Propia</label>
-          <input type="password" id="reg-new-password" required minlength="4" placeholder="Mínimo 4 caracteres" class="w-full px-3.5 py-2.5 rounded-xl glass-input text-sm" />
-        </div>
-        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
-          Verificar Correo y Completar Registro
+        <button type="submit" id="btn-direct-register" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-user-check"></i>
+          <span>Crear Cuenta y Entrar a Mi Panel</span>
         </button>
       </form>
     </div>
@@ -2016,11 +2012,9 @@
     function switchAuthTab(tab) {
       const loginForm = document.getElementById('form-client-login');
       const regForm = document.getElementById('form-client-register');
-      const otpForm = document.getElementById('form-client-verify-otp');
       const btnLogin = document.getElementById('auth-tab-login');
       const btnReg = document.getElementById('auth-tab-register');
 
-      otpForm.classList.add('hidden');
       if (tab === 'login') {
         loginForm.classList.remove('hidden');
         regForm.classList.add('hidden');
@@ -2034,14 +2028,8 @@
       }
     }
 
-    async function handleSendRegistrationOTP(e) {
+    function handleDirectRegistration(e) {
       e.preventDefault();
-      if (!hasReadTerms) {
-        showToast('Debes leer primero los Términos y Condiciones completos.', 'error');
-        openTermsSection();
-        return;
-      }
-
       const email = document.getElementById('reg-email').value.trim().toLowerCase();
       if (appState.users.some(u => u.email.toLowerCase() === email)) {
         showToast('Este correo ya está registrado. Inicia sesión.', 'error');
@@ -2049,29 +2037,56 @@
         return;
       }
 
-      const btn = document.getElementById('btn-send-otp');
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Subiendo documento y enviando código...';
-
-      const rifUrl = await uploadImageToCloudinaryOrLocal('reg-rif-file');
-
-      pendingRegistrationData = {
+      const newUser = {
+        id: 'user-' + Date.now(),
         name: document.getElementById('reg-name').value.trim(),
         lastname: document.getElementById('reg-lastname').value.trim(),
         cedula: document.getElementById('reg-cedula').value.trim(),
         phone: document.getElementById('reg-phone').value.trim(),
         email,
-        occupation: document.getElementById('reg-occupation').value,
-        address: document.getElementById('reg-address').value.trim(),
-        workAddress: document.getElementById('reg-work-address').value.trim(),
-        rifImg: rifUrl || ''
+        password: document.getElementById('reg-new-password').value,
+        occupation: '',
+        address: '',
+        workAddress: '',
+        rifImg: '',
+        cedulaImg: '',
+        emailVerified: false,
+        termsAccepted: false,
+        trustLevel: 'Nuevo',
+        kycStatus: 'Pendiente',
+        paymentReceive: {
+          bank: '',
+          phone: document.getElementById('reg-phone').value.trim(),
+          cedula: document.getElementById('reg-cedula').value.trim(),
+          account: '',
+          digital: ''
+        },
+        enrolledSanes: []
       };
 
-      generatedOTP = String(Math.floor(100000 + Math.random() * 900000));
+      appState.users.push(newUser);
+      saveState();
 
+      document.getElementById('form-client-register').reset();
+      currentUser = newUser;
+      hasReadTerms = false;
+      closeModal('modal-client-auth');
+      switchView('client');
+      setClientTab('kyc');
+      showToast('¡Cuenta creada! Completa tu verificación aquí dentro de tu panel privado.', 'success');
+    }
+
+    async function handlePanelSendEmailOTP() {
+      if (!currentUser) return;
+      const btn = document.getElementById('btn-panel-send-otp');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando código...';
+
+      generatedOTP = String(Math.floor(100000 + Math.random() * 900000));
       const ejs = appState.apis.emailjs;
       let sentReal = false;
       let ejsErrorMsg = '';
+
       if (ejs.serviceId && ejs.templateVerifyId && ejs.publicKey && window.emailjs) {
         try {
           emailjs.init({ publicKey: ejs.publicKey });
@@ -2079,13 +2094,13 @@
             ejs.serviceId,
             ejs.templateVerifyId,
             {
-              email: pendingRegistrationData.email,
-              to_email: pendingRegistrationData.email,
-              user_email: pendingRegistrationData.email,
-              reply_to: pendingRegistrationData.email,
-              to_name: pendingRegistrationData.name,
-              user_name: pendingRegistrationData.name,
-              name: pendingRegistrationData.name,
+              email: currentUser.email,
+              to_email: currentUser.email,
+              user_email: currentUser.email,
+              reply_to: currentUser.email,
+              to_name: currentUser.name,
+              user_name: currentUser.name,
+              name: currentUser.name,
               verification_code: generatedOTP,
               otp_code: generatedOTP,
               code: generatedOTP,
@@ -2106,95 +2121,31 @@
       }
 
       btn.disabled = false;
-      btn.innerHTML = '<i class="fa-solid fa-envelope-open-text"></i> <span>Enviar Código de Verificación</span>';
+      btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> <span>Reenviar Código de Verificación</span>';
 
       if (!sentReal) {
         showToast(`Error enviando correo EmailJS: ${ejsErrorMsg}`, 'error');
         return;
       }
 
-      document.getElementById('form-client-register').classList.add('hidden');
-      document.getElementById('form-client-verify-otp').classList.remove('hidden');
-      document.getElementById('otp-target-email').textContent = pendingRegistrationData.email;
-      document.getElementById('demo-otp-hint').textContent = 'Revisa tu bandeja de entrada o carpeta de spam.';
-
-      showToast('Código de verificación enviado a tu correo', 'success');
+      document.getElementById('form-panel-verify-otp').classList.remove('hidden');
+      showToast(`Código de verificación enviado a ${currentUser.email}`, 'success');
     }
 
-    async function handleCompleteRegistration(e) {
+    function handlePanelVerifyEmailOTP(e) {
       e.preventDefault();
-      const inputCode = document.getElementById('reg-otp-code').value.trim();
-      const newPassword = document.getElementById('reg-new-password').value;
-
-      if (inputCode !== generatedOTP) {
-        showToast('El código OTP no coincide.', 'error');
+      if (!currentUser) return;
+      const code = document.getElementById('panel-otp-input').value.trim();
+      if (code !== generatedOTP) {
+        showToast('El código de verificación no coincide.', 'error');
         return;
       }
-
-      const newUser = {
-        id: 'user-' + Date.now(),
-        ...pendingRegistrationData,
-        password: newPassword,
-        trustLevel: 'Nuevo',
-        kycStatus: 'Pendiente',
-        cedulaImg: '',
-        paymentReceive: { bank: '', phone: pendingRegistrationData.phone, cedula: pendingRegistrationData.cedula, account: '', digital: '' },
-        enrolledSanes: []
-      };
-
-      appState.users.push(newUser);
+      currentUser.emailVerified = true;
+      const idx = appState.users.findIndex(u => u.id === currentUser.id);
+      if (idx !== -1) appState.users[idx] = currentUser;
       saveState();
-
-      // 1. Notificación automática al correo de la empresa vía EmailJS
-      const ejs = appState.apis.emailjs;
-      const adminEmail = appState.config?.adminEmail;
-      if (ejs.serviceId && ejs.templateInvoiceId && ejs.publicKey && window.emailjs && adminEmail) {
-        try {
-          emailjs.init({ publicKey: ejs.publicKey });
-          await emailjs.send(
-            ejs.serviceId,
-            ejs.templateInvoiceId,
-            {
-              email: adminEmail,
-              to_email: adminEmail,
-              user_email: adminEmail,
-              reply_to: newUser.email,
-              to_name: 'Administración TuTurnoAhorra',
-              user_name: `${newUser.name} ${newUser.lastname} (${newUser.cedula})`,
-              name: `${newUser.name} ${newUser.lastname}`,
-              san_name: `NUEVO REGISTRO • Ocupación: ${newUser.occupation}`,
-              amount: `Dir. Trabajo: ${newUser.workAddress}`,
-              reference: `Tel: ${newUser.phone} | Estatus: Nuevo (Turno 4+)`,
-              status: 'NUEVO PARTICIPANTE REGISTRADO - ASIGNAR CUPO',
-              app_name: 'TuTurnoAhorra'
-            },
-            { publicKey: ejs.publicKey }
-          );
-        } catch (err) {
-          console.warn('Aviso admin EmailJS:', err);
-        }
-      }
-
-      // 2. Preparar notificación directa por WhatsApp a la empresa
-      const waNumber = (appState.config?.whatsapp || '').replace(/\D/g, '');
-      if (waNumber) {
-        const waMsg = encodeURIComponent(
-          `Hola Administración TuTurnoAhorra, acabo de registrarme en la plataforma:\n` +
-          `• Nombre: ${newUser.name} ${newUser.lastname}\n` +
-          `• Cédula: ${newUser.cedula}\n` +
-          `• Ocupación: ${newUser.occupation}\n` +
-          `• Dir. Trabajo: ${newUser.workAddress}\n` +
-          `• Estatus inicial: Nuevo (Turno #4 en adelante)\n` +
-          `Solicito revisión de mis recaudos y asignación de cupo.`
-        );
-        window.open(`https://wa.me/${waNumber}?text=${waMsg}`, '_blank', 'noopener,noreferrer');
-      }
-
-      currentUser = newUser;
-      closeModal('modal-client-auth');
-      switchView('client');
-      setClientTab('kyc');
-      showToast('¡Registro completado! Se notificó a la Administración por correo y WhatsApp.', 'success');
+      renderClientDashboard();
+      showToast('¡Correo electrónico verificado correctamente!', 'success');
     }
 
     function handleClientLogin(e) {
@@ -2532,6 +2483,35 @@
       document.getElementById('pay-account').value = pr.account || '';
       document.getElementById('pay-digital').value = pr.digital || '';
 
+      const emailLabel = document.getElementById('kyc-user-email-label');
+      const emailBadge = document.getElementById('email-verified-badge');
+      const emailControls = document.getElementById('email-verification-controls');
+      const verifyAlert = document.getElementById('client-verification-alert');
+
+      if (emailLabel) emailLabel.textContent = currentUser.email;
+      if (emailBadge && emailControls) {
+        if (currentUser.emailVerified) {
+          emailBadge.textContent = 'Correo Verificado ✓';
+          emailBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300';
+          emailControls.classList.add('hidden');
+        } else {
+          emailBadge.textContent = 'Pendiente por Verificar';
+          emailBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300';
+          emailControls.classList.remove('hidden');
+        }
+      }
+
+      const termsChk = document.getElementById('reg-accept-terms');
+      if (termsChk && currentUser.termsAccepted) {
+        termsChk.checked = true;
+        hasReadTerms = true;
+      }
+
+      if (verifyAlert) {
+        const isComplete = currentUser.emailVerified && currentUser.cedulaImg && currentUser.rifImg && currentUser.termsAccepted;
+        verifyAlert.classList.toggle('hidden', Boolean(isComplete));
+      }
+
       document.getElementById('kyc-occupation').value = currentUser.occupation || 'Comerciante';
       document.getElementById('kyc-address').value = currentUser.address || '';
       document.getElementById('kyc-work-address').value = currentUser.workAddress || '';
@@ -2638,27 +2618,91 @@
     async function handleSaveClientKYC(e) {
       e.preventDefault();
       if (!currentUser) return;
+
+      if (!currentUser.termsAccepted && !hasReadTerms) {
+        showToast('Debes leer y aceptar primero los Términos y Condiciones.', 'error');
+        openTermsSection();
+        return;
+      }
+
       const btn = document.getElementById('btn-save-kyc');
       btn.disabled = true;
-      btn.textContent = 'Guardando expediente...';
+      btn.textContent = 'Guardando y enviando expediente...';
 
       const uploadedCedula = await uploadImageToCloudinaryOrLocal('kyc-cedula-file');
       const uploadedRif = await uploadImageToCloudinaryOrLocal('kyc-rif-file');
 
+      const finalCedula = uploadedCedula || currentUser.cedulaImg;
+      const finalRif = uploadedRif || currentUser.rifImg;
+
+      if (!finalCedula || !finalRif) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-check-double mr-1.5"></i> Enviar Verificación Completa a Administración';
+        showToast('Debes adjuntar tanto tu foto de Cédula como tu comprobante RIF/Constancia.', 'error');
+        return;
+      }
+
       currentUser.occupation = document.getElementById('kyc-occupation').value;
       currentUser.address = document.getElementById('kyc-address').value.trim();
       currentUser.workAddress = document.getElementById('kyc-work-address').value.trim();
-      if (uploadedCedula) currentUser.cedulaImg = uploadedCedula;
-      if (uploadedRif) currentUser.rifImg = uploadedRif;
+      currentUser.cedulaImg = finalCedula;
+      currentUser.rifImg = finalRif;
+      currentUser.termsAccepted = true;
 
       const idx = appState.users.findIndex(u => u.id === currentUser.id);
       if (idx !== -1) appState.users[idx] = currentUser;
       saveState();
 
+      // 1. Notificación automática al correo de la empresa vía EmailJS
+      const ejs = appState.apis.emailjs;
+      const adminEmail = appState.config?.adminEmail;
+      if (ejs.serviceId && ejs.templateInvoiceId && ejs.publicKey && window.emailjs && adminEmail) {
+        try {
+          emailjs.init({ publicKey: ejs.publicKey });
+          await emailjs.send(
+            ejs.serviceId,
+            ejs.templateInvoiceId,
+            {
+              email: adminEmail,
+              to_email: adminEmail,
+              user_email: adminEmail,
+              reply_to: currentUser.email,
+              to_name: 'Administración TuTurnoAhorra',
+              user_name: `${currentUser.name} ${currentUser.lastname} (${currentUser.cedula})`,
+              name: `${currentUser.name} ${currentUser.lastname}`,
+              san_name: `EXPEDIENTE COMPLETO • Ocupación: ${currentUser.occupation}`,
+              amount: `Dir. Trabajo: ${currentUser.workAddress}`,
+              reference: `Tel: ${currentUser.phone} | Correo verificado: ${currentUser.emailVerified ? 'Sí' : 'Pendiente'}`,
+              status: 'EXPEDIENTE VERIFICADO POR USUARIO - REVISAR Y ASIGNAR CUPO',
+              app_name: 'TuTurnoAhorra'
+            },
+            { publicKey: ejs.publicKey }
+          );
+        } catch (err) {
+          console.warn('Aviso admin EmailJS:', err);
+        }
+      }
+
+      // 2. Notificación directa por WhatsApp a la empresa
+      const waNumber = (appState.config?.whatsapp || '').replace(/\D/g, '');
+      if (waNumber) {
+        const waMsg = encodeURIComponent(
+          `Hola Administración TuTurnoAhorra, acabo de completar mi verificación en mi panel privado:\n` +
+          `• Nombre: ${currentUser.name} ${currentUser.lastname}\n` +
+          `• Cédula: ${currentUser.cedula}\n` +
+          `• Ocupación: ${currentUser.occupation}\n` +
+          `• Dir. Trabajo: ${currentUser.workAddress}\n` +
+          `• Correo verificado: ${currentUser.emailVerified ? 'Sí' : 'Pendiente'}\n` +
+          `• Estatus inicial: Nuevo (Turno #4 en adelante)\n` +
+          `Solicito revisión de mis recaudos y asignación de cupo.`
+        );
+        window.open(`https://wa.me/${waNumber}?text=${waMsg}`, '_blank', 'noopener,noreferrer');
+      }
+
       btn.disabled = false;
-      btn.innerHTML = '<i class="fa-solid fa-check-double mr-1.5"></i> Actualizar Expediente Completo';
+      btn.innerHTML = '<i class="fa-solid fa-check-double mr-1.5"></i> Enviar Verificación Completa a Administración';
       renderClientDashboard();
-      showToast('Expediente actualizado y enviado a revisión.', 'success');
+      showToast('Expediente completo guardado y enviado a la Administración.', 'success');
     }
 
     // Panel Admin y Gestión Exclusiva de Cupos
